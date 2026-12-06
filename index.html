@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lymphocyte Checkpoints, Selection &amp; Tolerance Lab</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & BASE STYLES
+       ========================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border-light: #e2e8f0;
+      --border-mid: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      /* B-Cell (2.5): Royal Blue */
+      --b-primary: #2563eb;
+      --b-dark: #1d4ed8;
+      --b-light: #dbeafe;
+      --b-bg: #eff6ff;
+
+      /* T-Cell (2.6): Emerald Green */
+      --t-primary: #059669;
+      --t-dark: #047857;
+      --t-light: #d1fae5;
+      --t-bg: #ecfdf5;
+
+      /* Checkpoints / Positive Selection: Amber */
+      --amber: #d97706;
+      --amber-light: #fef3c7;
+      --amber-bg: #fffbeb;
+
+      /* Negative Selection / Apoptosis: Rose */
+      --rose: #e11d48;
+      --rose-light: #ffe4e6;
+      --rose-bg: #fff1f2;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       STICKY HEADER & NAVIGATION
+       ========================================================================== */
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--b-primary), var(--t-primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
+    }
+
+    .brand-text h1 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      background: var(--bg-subtle);
+      padding: 0.3rem;
+      border-radius: var(--radius-md);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.5rem 0.85rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 0.72rem;
+      background: var(--border-light);
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .tab-btn.active .tab-num {
+      background: var(--text-primary);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       MAIN LAYOUT & COMMON COMPONENTS
+       ========================================================================== */
+    main {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      flex: 1;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 1.4rem;
+    }
+
+    .section-header {
+      margin-bottom: 1.1rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.2rem;
+    }
+
+    .section-header p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Toggle Groups */
+    .toggle-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--bg-subtle);
+      padding: 0.28rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      gap: 0.28rem;
+    }
+
+    .toggle-opt {
+      border: none;
+      background: transparent;
+      padding: 0.48rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .toggle-opt.active-b { background: var(--b-primary); color: #ffffff; }
+    .toggle-opt.active-t { background: var(--t-primary); color: #ffffff; }
+    .toggle-opt.active-dark { background: var(--text-primary); color: #ffffff; }
+    .toggle-opt.active-amber { background: var(--amber); color: #ffffff; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .badge-b { background: var(--b-light); color: var(--b-dark); }
+    .badge-t { background: var(--t-light); color: var(--t-dark); }
+    .badge-amber { background: var(--amber-light); color: #b45309; }
+    .badge-rose { background: var(--rose-light); color: #be123c; }
+    .badge-slate { background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-light); }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.5; }
+    }
+
+    .rag-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .rag-on { background: var(--amber-light); color: #b45309; border: 1px solid #fcd34d; }
+    .rag-on .rag-dot { background: var(--amber); animation: pulseDot 1.2s infinite ease-in-out; }
+    .rag-off { background: var(--bg-subtle); color: var(--text-muted); border: 1px solid var(--border-light); }
+    .rag-off .rag-dot { background: #94a3b8; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.52rem 0.98rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-mid);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      transition: var(--transition);
+    }
+
+    .btn:hover:not(:disabled) { background: var(--bg-subtle); border-color: #94a3b8; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--text-primary); color: #ffffff; border-color: var(--text-primary); }
+    .btn-primary:hover:not(:disabled) { background: #1e293b; }
+    .btn-b { background: var(--b-primary); color: #ffffff; border-color: var(--b-primary); }
+    .btn-b:hover:not(:disabled) { background: var(--b-dark); }
+    .btn-t { background: var(--t-primary); color: #ffffff; border-color: var(--t-primary); }
+    .btn-t:hover:not(:disabled) { background: var(--t-dark); }
+    .btn-amber { background: var(--amber); color: #ffffff; border-color: var(--amber); }
+    .btn-rose { background: var(--rose); color: #ffffff; border-color: var(--rose); }
+
+    .score-pill {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      padding: 0.36rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       TAB 1: V(D)J TIMING & PRE-RECEPTORS
+       ========================================================================== */
+    /* RAG Wave Bar */
+    .rag-wave-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .rag-wave-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .rag-wave-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 720px) {
+      .rag-wave-grid { grid-template-columns: 1fr; }
+    }
+
+    .wave-cell {
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      padding: 0.6rem 0.65rem;
+      cursor: pointer;
+      text-align: left;
+      transition: var(--transition);
+    }
+
+    .wave-cell:hover { border-color: var(--border-mid); }
+    .wave-cell.active-b { border-color: var(--b-primary); background: var(--b-bg); }
+    .wave-cell.active-t { border-color: var(--t-primary); background: var(--t-bg); }
+
+    .wave-bar {
+      height: 8px;
+      border-radius: 999px;
+      margin: 0.4rem 0 0.25rem;
+    }
+
+    .wave-bar.on { background: linear-gradient(90deg, #f59e0b, #d97706); }
+    .wave-bar.off { background: #cbd5e1; }
+
+    .stage-detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 820px) {
+      .stage-detail-grid { grid-template-columns: 1fr; }
+    }
+
+    .detail-box {
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+    }
+
+    .detail-box.b-accent { border-left: 4px solid var(--b-primary); background: var(--b-bg); }
+    .detail-box.t-accent { border-left: 4px solid var(--t-primary); background: var(--t-bg); }
+
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.7rem;
+      font-size: 0.87rem;
+    }
+
+    .kv-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.75rem;
+    }
+
+    .kv-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    /* Section B: Molecular Inspector */
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 900px) {
+      .inspector-grid { grid-template-columns: 1fr; }
+    }
+
+    .svg-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .clickable-part {
+      cursor: pointer;
+      transition: opacity 0.18s ease, filter 0.18s ease;
+    }
+
+    .clickable-part:hover {
+      filter: brightness(0.92);
+    }
+
+    .inspector-readout {
+      margin-top: 0.85rem;
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--amber);
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .inspector-readout strong {
+      color: var(--text-primary);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .outcome-list {
+      margin-top: 0.75rem;
+      padding-left: 1.15rem;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .outcome-list li { margin-bottom: 0.25rem; }
+
+    /* Section C: Repeated Rearrangement Simulator */
+    .chrom-box {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 0.95rem;
+      margin-bottom: 0.8rem;
+      transition: var(--transition);
+    }
+
+    .chrom-box.active-b { border-color: var(--b-primary); background: var(--b-bg); }
+    .chrom-box.active-t { border-color: var(--t-primary); background: var(--t-bg); }
+
+    .chrom-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .locus-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+    }
+
+    .seg {
+      padding: 0.32rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      border: 1.5px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .seg-v { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .seg-j { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .seg-c { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+    .seg-used { opacity: 0.3; text-decoration: line-through; }
+    .seg-pass { background: var(--t-primary); color: #ffffff; border-color: var(--t-dark); }
+    .seg-fail { background: var(--rose); color: #ffffff; border-color: #be123c; }
+
+    .sim-log {
+      padding: 0.9rem 1.05rem;
+      border-radius: var(--radius-md);
+      font-size: 0.87rem;
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      margin-top: 0.75rem;
+    }
+
+    .sim-log.success { background: var(--t-bg); border-color: #6ee7b7; color: #065f46; }
+    .sim-log.danger { background: var(--rose-bg); border-color: #fda4af; color: #9f1239; }
+    .sim-log.warn { background: var(--amber-bg); border-color: #fcd34d; color: #92400e; }
+
+    /* ==========================================================================
+       TAB 2: POSITIVE & NEGATIVE SELECTION
+       ========================================================================== */
+    .thymus-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .thymus-grid { grid-template-columns: 1fr; }
+    }
+
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .ctrl-block {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 0.95rem;
+    }
+
+    .ctrl-block h3 {
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ctrl-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+    }
+
+    table.matrix {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+      font-size: 0.86rem;
+    }
+
+    table.matrix th {
+      text-align: left;
+      padding: 0.8rem 1rem;
+      font-weight: 800;
+      border-bottom: 2px solid var(--border-light);
+    }
+
+    table.matrix th.col-axis { background: var(--bg-subtle); width: 20%; }
+    table.matrix th.col-b { background: var(--b-bg); color: var(--b-dark); width: 40%; }
+    table.matrix th.col-t { background: var(--t-bg); color: var(--t-dark); width: 40%; }
+
+    table.matrix td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: top;
+      color: var(--text-secondary);
+    }
+
+    table.matrix td:first-child {
+      font-weight: 700;
+      color: var(--text-primary);
+      background: #fcfcfd;
+    }
+
+    /* ==========================================================================
+       TAB 3: CENTRAL & PERIPHERAL TOLERANCE
+       ========================================================================== */
+    .tol-flow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 820px) {
+      .tol-flow { grid-template-columns: 1fr; }
+    }
+
+    .tol-card {
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      border: 1.5px solid var(--border-light);
+      background: var(--bg-subtle);
+    }
+
+    .tol-card h3 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tol-card ul {
+      padding-left: 1.2rem;
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+    }
+
+    .tol-card li { margin-bottom: 0.45rem; }
+
+    /* Fate Predictor */
+    .fate-banner {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 1.2rem 1.35rem;
+      margin-bottom: 1rem;
+    }
+
+    .fate-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-bottom: 0.9rem;
+    }
+
+    @media (max-width: 720px) {
+      .fate-options { grid-template-columns: 1fr; }
+    }
+
+    .fate-btn {
+      text-align: left;
+      padding: 0.8rem 0.95rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-light);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .fate-btn:hover:not(:disabled) { border-color: #94a3b8; background: var(--bg-subtle); }
+    .fate-btn.correct { border-color: var(--t-primary); background: var(--t-bg); color: #065f46; }
+    .fate-btn.wrong { border-color: var(--rose); background: var(--rose-bg); color: #9f1239; }
+
+    /* ==========================================================================
+       TAB 4: FOCUSED EXAM QUIZ
+       ========================================================================== */
+    .quiz-item {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      margin-bottom: 0.95rem;
+      background: var(--bg-card);
+    }
+
+    .quiz-q {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin: 0.4rem 0 0.8rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+    }
+
+    @media (max-width: 720px) {
+      .quiz-options { grid-template-columns: 1fr; }
+    }
+
+    .quiz-opt {
+      text-align: left;
+      padding: 0.68rem 0.88rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .quiz-opt:hover:not(:disabled) { border-color: #94a3b8; background: #e2e8f0; }
+    .quiz-opt.correct { border-color: var(--t-primary); background: var(--t-bg); color: #065f46; font-weight: 700; }
+    .quiz-opt.wrong { border-color: var(--rose); background: var(--rose-bg); color: #9f1239; }
+
+    .quiz-exp {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      border-left: 3px solid var(--text-primary);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .quiz-exp.show { display: block; }
+
+    footer {
+      text-align: center;
+      padding: 1.15rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-light);
+      background: var(--bg-card);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       STICKY HEADER
+       ====================================================================== -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Lymphocyte Checkpoints, Selection &amp; Tolerance Lab</h1>
+          <p>Focused Interactive Module &mdash; Lectures 2.5 (B-Cell) &amp; 2.6 (T-Cell)</p>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Study Modules">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="vdj">
+          <span class="tab-num">1</span> V(D)J Timing &amp; Pre-Receptors
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="selection">
+          <span class="tab-num">2</span> Positive &amp; Negative Selection
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tolerance">
+          <span class="tab-num">3</span> Central &amp; Peripheral Tolerance
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="quiz">
+          <span class="tab-num">4</span> Focused Exam Quiz
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ====================================================================
+         TAB 1: V(D)J TIMING & PRE-RECEPTORS
+         ==================================================================== -->
+    <section id="tab-vdj" class="tab-panel active">
+      <div class="stack">
+
+        <!-- SECTION A: Synchronized RAG-1/2 & Rearrangement Timeline -->
+        <div class="card">
+          <div class="toolbar">
+            <div class="section-header" style="margin-bottom:0;">
+              <h2>A. Synchronized RAG-1/2 &amp; V(D)J Rearrangement Timeline</h2>
+              <p>Track the exact <strong>ON &rarr; OFF &rarr; ON &rarr; OFF</strong> wave of RAG-1/2 recombinase and chain rearrangement order.</p>
+            </div>
+            <div class="toggle-group" role="group" aria-label="Timeline Mode">
+              <button id="btn-mode-b" class="toggle-opt active-b">B-Cell Lineage (Bone Marrow)</button>
+              <button id="btn-mode-t" class="toggle-opt">T-Cell Lineage (Thymus)</button>
+              <button id="btn-mode-both" class="toggle-opt">Side-by-Side Comparison</button>
+            </div>
+          </div>
+
+          <!-- Visual RAG-1/2 Wave Bar -->
+          <div class="rag-wave-box">
+            <div class="rag-wave-header">
+              <span>RAG-1/2 Recombinase Wave (Click any stage to inspect)</span>
+              <span style="color:var(--amber);">Pattern: ON &rarr; ON &rarr; OFF &rarr; ON AGAIN &rarr; OFF</span>
+            </div>
+            <div id="rag-wave-grid" class="rag-wave-grid"></div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem; flex-wrap:wrap; gap:0.5rem;">
+            <span id="stage-step-label" class="score-pill">Step 1 of 5</span>
+            <div style="display:flex; gap:0.5rem;">
+              <button id="btn-step-prev" class="btn">&larr; Previous Stage</button>
+              <button id="btn-step-next" class="btn btn-primary">Next Stage &rarr;</button>
+            </div>
+          </div>
+
+          <div id="stage-detail-container" class="stage-detail-grid"></div>
+        </div>
+
+        <!-- SECTION B: Interactive Pre-BCR vs. Pre-TCR Molecular Inspector -->
+        <div class="card">
+          <div class="section-header">
+            <h2>B. Interactive Pre-BCR vs. Pre-TCR Molecular Inspector</h2>
+            <p>Click any labeled subunit in either receptor diagram to inspect its exact role and downstream checkpoint outcomes.</p>
+          </div>
+
+          <div class="inspector-grid">
+            <!-- Pre-BCR -->
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                <span class="badge badge-b">Lecture 2.5 &bull; Large Pre-B Cell</span>
+                <strong style="font-size:0.9rem; color:var(--b-dark);">Pre-B Cell Receptor (Pre-BCR)</strong>
+              </div>
+              <div class="svg-box">
+                <svg viewBox="0 0 420 245" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Membrane -->
+                  <path d="M 10 185 Q 210 160 410 185 L 410 235 L 10 235 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+                  <text x="210" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">Large Pre-B Cell Membrane</text>
+
+                  <!-- Heavy Chain (VDJH + Cμ) -->
+                  <g class="clickable-part" data-part="pbcr-heavy">
+                    <rect x="195" y="100" width="14" height="80" rx="3" fill="#2563eb"/>
+                    <rect x="211" y="100" width="14" height="80" rx="3" fill="#2563eb"/>
+                    <polygon points="195,102 150,48 164,38 206,94" fill="#1d4ed8"/>
+                    <polygon points="225,102 270,48 256,38 214,94" fill="#1d4ed8"/>
+                    <text x="210" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">Heavy Chain (VDJ_H + Cμ)</text>
+                  </g>
+
+                  <!-- Surrogate Light Chain (VpreB + λ5) -->
+                  <g class="clickable-part" data-part="pbcr-slc">
+                    <polygon points="134,58 148,48 176,84 162,94" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+                    <polygon points="286,58 272,48 244,84 258,94" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+                    <text x="82" y="76" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b45309">Surrogate L-Chain</text>
+                    <text x="82" y="90" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">(VpreB + λ5)</text>
+                  </g>
+
+                  <!-- Igα / Igβ -->
+                  <g class="clickable-part" data-part="pbcr-igab">
+                    <rect x="166" y="135" width="11" height="60" rx="3" fill="#e11d48"/>
+                    <rect x="180" y="135" width="11" height="60" rx="3" fill="#fb7185"/>
+                    <text x="115" y="156" text-anchor="middle" font-size="10.5" font-weight="800" fill="#be123c">Igα / Igβ</text>
+                    <text x="115" y="169" text-anchor="middle" font-size="9.5" fill="#9f1239">(Signaling)</text>
+                  </g>
+                </svg>
+              </div>
+              <div id="readout-pbcr" class="inspector-readout">
+                <strong>Click a Pre-BCR component above</strong>
+                Inspect the μ heavy chain (VDJ_H + Cμ), surrogate light chain (VpreB &amp; λ5), or Igα/Igβ signaling heterodimer.
+              </div>
+              <ul class="outcome-list">
+                <li><strong>Blocks RAG-1/2</strong> recombinase machinery expression.</li>
+                <li><strong>Stops heavy-chain</strong> gene rearrangement.</li>
+                <li><strong>Induces proliferation</strong> of pre-B cells.</li>
+                <li>Promotes progression to <strong>light-chain rearrangement</strong> in small pre-B cells.</li>
+              </ul>
+            </div>
+
+            <!-- Pre-TCR -->
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                <span class="badge badge-t">Lecture 2.6 &bull; DN3 / DN4 Pre-T Cell</span>
+                <strong style="font-size:0.9rem; color:var(--t-dark);">Pre-T Cell Receptor (Pre-TCR)</strong>
+              </div>
+              <div class="svg-box">
+                <svg viewBox="0 0 420 245" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Membrane -->
+                  <path d="M 10 185 Q 210 160 410 185 L 410 235 L 10 235 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+                  <text x="210" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">Pre-T Cell (DN3/DN4) Membrane</text>
+
+                  <!-- Rearranged β Chain -->
+                  <g class="clickable-part" data-part="ptcr-beta">
+                    <rect x="212" y="55" width="24" height="125" rx="6" fill="#059669" stroke="#047857" stroke-width="1.5"/>
+                    <text x="285" y="82" font-size="11" font-weight="800" fill="#047857">TCR β-Chain</text>
+                    <text x="285" y="96" font-size="10" fill="#065f46">(VDJ_β + C_β)</text>
+                  </g>
+
+                  <!-- Surrogate α Chain (pTα) -->
+                  <g class="clickable-part" data-part="ptcr-pta">
+                    <rect x="182" y="75" width="24" height="105" rx="6" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+                    <text x="115" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#b45309">Surrogate α-Chain</text>
+                    <text x="115" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">(pTα)</text>
+                  </g>
+
+                  <!-- CD3 Signaling Complex -->
+                  <g class="clickable-part" data-part="ptcr-cd3">
+                    <rect x="148" y="122" width="12" height="68" rx="3" fill="#e11d48"/>
+                    <rect x="163" y="122" width="12" height="68" rx="3" fill="#fb7185"/>
+                    <rect x="242" y="122" width="12" height="68" rx="3" fill="#e11d48"/>
+                    <rect x="257" y="122" width="12" height="68" rx="3" fill="#fb7185"/>
+                    <text x="315" y="154" font-size="11" font-weight="800" fill="#be123c">CD3 Complex</text>
+                    <text x="315" y="167" font-size="9.5" fill="#9f1239">(Signaling)</text>
+                  </g>
+                </svg>
+              </div>
+              <div id="readout-ptcr" class="inspector-readout">
+                <strong>Click a Pre-TCR component above</strong>
+                Inspect the rearranged TCR β-chain, surrogate α-chain (pTα), or CD3 signaling complex.
+              </div>
+              <ul class="outcome-list">
+                <li><strong>Stops RAGs</strong> expression.</li>
+                <li><strong>Stops β-chain</strong> rearrangement.</li>
+                <li><strong>Induces proliferation</strong> of pre-T cells (DN4).</li>
+                <li><strong>Induces expression of CD4 and CD8</strong> (transition to DP) &amp; starts α transcription.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION C: Repeated Rearrangement Simulator -->
+        <div class="card">
+          <div class="section-header">
+            <h2>C. Interactive Repeated Rearrangement Simulator (L-Chain &amp; TCR α-Chain)</h2>
+            <p>Both B-cell light chains (<strong>V&kappa;&ndash;J&kappa;</strong>) and T-cell &alpha;-chains (<strong>V&alpha;&ndash;J&alpha;</strong>) allow repeated V&ndash;J joins to rescue nonproductive frameshifts.</p>
+          </div>
+
+          <div class="toolbar">
+            <div class="toggle-group" role="group" aria-label="Simulator Locus">
+              <button id="btn-rep-b" class="toggle-opt active-b">B-Cell Light Chain (V&kappa; to J&kappa;)</button>
+              <button id="btn-rep-t" class="toggle-opt">T-Cell &alpha;-Chain (V&alpha; to J&alpha;)</button>
+            </div>
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+              <span id="rep-attempts" class="score-pill">Attempts: 0</span>
+              <button id="btn-rep-random" class="btn btn-b">Attempt V&ndash;J Join</button>
+              <button id="btn-rep-fail" class="btn btn-rose">Simulate Frameshift</button>
+              <button id="btn-rep-pass" class="btn btn-t">Simulate Productive Join</button>
+              <button id="btn-rep-reset" class="btn">Reset</button>
+            </div>
+          </div>
+
+          <div id="rep-chr1" class="chrom-box active-b">
+            <div class="chrom-header">
+              <span>Chromosome 1 (First Attempted Locus)</span>
+              <span id="rep-chr1-st" class="badge badge-slate">Germline</span>
+            </div>
+            <div id="rep-chr1-strip" class="locus-strip"></div>
+          </div>
+
+          <div id="rep-chr2" class="chrom-box">
+            <div class="chrom-header">
+              <span>Chromosome 2 (Backup Locus)</span>
+              <span id="rep-chr2-st" class="badge badge-slate">Germline</span>
+            </div>
+            <div id="rep-chr2-strip" class="locus-strip"></div>
+          </div>
+
+          <div id="rep-log" class="sim-log">
+            Click <strong>Attempt V&ndash;J Join</strong> (or force a Frameshift / Productive Join) to observe repeated rearrangements across Chromosome 1 and Chromosome 2.
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: POSITIVE & NEGATIVE SELECTION
+         ==================================================================== -->
+    <section id="tab-selection" class="tab-panel">
+      <div class="stack">
+
+        <!-- SECTION A: Interactive Thymic Selection Simulator -->
+        <div class="card">
+          <div class="section-header">
+            <h2>A. Interactive Thymic Selection Simulator (Cortex &rarr; Medulla)</h2>
+            <p>Test a <strong>CD4+ CD8+ double-positive thymocyte</strong> through Cortical Positive Selection and Medullary Negative Selection.</p>
+          </div>
+
+          <div class="thymus-grid">
+            <!-- Inline SVG Thymic Lobe -->
+            <div class="svg-box" id="thymus-svg-wrap">
+              <!-- Dynamically rendered SVG -->
+            </div>
+
+            <!-- Controls -->
+            <div class="control-panel">
+              <div class="ctrl-block" style="border-left:4px solid var(--amber);">
+                <h3>
+                  <span>1. MHC Recognition in Cortex (Positive Selection)</span>
+                  <span class="badge badge-amber">2&ndash;3 Day Lifespan</span>
+                </h3>
+                <div class="ctrl-btns">
+                  <button class="btn" id="btn-pos-none">No MHC Recognition</button>
+                  <button class="btn" id="btn-pos-mhc1">Binds Self-MHC Class I + Peptide</button>
+                  <button class="btn" id="btn-pos-mhc2">Binds Self-MHC Class II + Peptide</button>
+                </div>
+              </div>
+
+              <div class="ctrl-block" style="border-left:4px solid var(--rose);">
+                <h3>
+                  <span>2. Self-Reactivity Test in Medulla (Negative Selection)</span>
+                  <span id="medulla-lock-badge" class="badge badge-slate">Pass Cortex First</span>
+                </h3>
+                <div class="ctrl-btns">
+                  <button class="btn" id="btn-neg-weak" disabled>Weak / Non-Activating Interaction</button>
+                  <button class="btn" id="btn-neg-strong" disabled>Strong / Activating Interaction with MHC:Self-Peptide</button>
+                </div>
+              </div>
+
+              <div class="ctrl-block">
+                <h3>
+                  <span>3. AIRE Gene in Medullary Epithelial Cells</span>
+                  <button id="btn-aire-toggle" class="btn btn-t" style="padding:0.28rem 0.7rem; font-size:0.78rem;">AIRE: ON</button>
+                </h3>
+                <p id="aire-desc" style="font-size:0.83rem; color:var(--text-secondary);">
+                  <strong>AIRE is ON:</strong> Medullary epithelial cells express proteins usually restricted to other organs, enabling broad testing of thymocyte self-reactivity in the medulla.
+                </p>
+              </div>
+
+              <div id="thymus-log" class="sim-log">
+                Select an MHC interaction in the <strong>Thymic Cortex</strong> to begin positive selection.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION B: Selection Summary Matrix -->
+        <div class="card">
+          <div class="section-header">
+            <h2>B. Positive &amp; Negative Selection Summary Matrix (B Cells vs. T Cells)</h2>
+            <p>Direct comparison strictly grounded in Lectures 2.5 and 2.6.</p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="matrix">
+              <thead>
+                <tr>
+                  <th class="col-axis">Selection Process</th>
+                  <th class="col-b">B Cells (Lecture 2.5)</th>
+                  <th class="col-t">T Cells (Lecture 2.6)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Positive Selection</td>
+                  <td>Not a thymic MHC-restriction step in B cells. (Immature B cells without self-reaction exit bone marrow and later require BAFF survival signals in splenic follicles.)</td>
+                  <td>Occurs in the <strong>thymic cortex</strong>. CD4+ CD8+ thymocytes interact with cortical epithelial cells expressing MHC I and MHC II with self antigens. Lifespan is <strong>2&ndash;3 days</strong> unless rescued. Positive binding stops &alpha;-chain rearrangement and yields <strong>Single-Positive</strong> (CD4+ or CD8+) thymocytes.</td>
+                </tr>
+                <tr>
+                  <td>Negative Selection</td>
+                  <td>Occurs in the <strong>bone marrow</strong>. Immature IgM+ B cells encountering self antigens on APCs and stromal cells undergo <strong>receptor editing</strong> (RAGs try further light-chain rearrangement) or <strong>clonal deletion</strong> (apoptosis) if self-reactivity persists.</td>
+                  <td>Occurs in the <strong>thymic medulla</strong> after positive selection. Thymocytes interacting too strongly (strong enough to be activated) with MHC:self-peptide on medullary epithelial cells (expressing <strong>AIRE</strong>), dendritic cells, or macrophages are eliminated. Fewer than <strong>5%</strong> survive to export.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: CENTRAL & PERIPHERAL TOLERANCE
+         ==================================================================== -->
+    <section id="tab-tolerance" class="tab-panel">
+      <div class="stack">
+
+        <!-- SECTION A: Two-Checkpoint Tolerance Explorer -->
+        <div class="card">
+          <div class="toolbar">
+            <div class="section-header" style="margin-bottom:0;">
+              <h2>A. Two-Checkpoint Tolerance Explorer (Central &rarr; Peripheral)</h2>
+              <p>Compare how self-reactive B cells and T cells are controlled in primary organs and in the periphery.</p>
+            </div>
+            <div class="toggle-group" role="group" aria-label="Tolerance Lineage">
+              <button id="btn-tol-b" class="toggle-opt active-b">B-Cell Tolerance (2.5)</button>
+              <button id="btn-tol-t" class="toggle-opt">T-Cell Tolerance (2.6)</button>
+            </div>
+          </div>
+
+          <div id="tol-content" class="tol-flow"></div>
+        </div>
+
+        <!-- SECTION B: Interactive Fate Predictor (8 Lecture-Grounded Scenarios) -->
+        <div class="card">
+          <div class="toolbar">
+            <div class="section-header" style="margin-bottom:0;">
+              <h2>B. Interactive Tolerance &amp; Selection Fate Predictor (8 Cases)</h2>
+              <p>Predict the exact biological outcome for each scenario from Lectures 2.5 and 2.6.</p>
+            </div>
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+              <span id="fate-counter" class="score-pill">Case 1 of 8</span>
+              <span id="fate-score" class="score-pill">Score: 0 / 8</span>
+            </div>
+          </div>
+
+          <div class="fate-banner">
+            <div id="fate-badge" style="margin-bottom:0.4rem;"></div>
+            <div id="fate-title" style="font-size:1.1rem; font-weight:800; margin-bottom:0.3rem;"></div>
+            <div id="fate-desc" style="font-size:0.89rem; color:#cbd5e1;"></div>
+          </div>
+
+          <div id="fate-options" class="fate-options"></div>
+          <div id="fate-feedback" class="sim-log" style="display:none; margin-bottom:0.85rem;"></div>
+
+          <div style="display:flex; gap:0.55rem;">
+            <button id="btn-fate-next" class="btn btn-primary" style="display:none;">Next Case &rarr;</button>
+            <button id="btn-fate-restart" class="btn" style="display:none;">Restart Predictor</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 4: FOCUSED EXAM QUIZ (10 QUESTIONS)
+         ==================================================================== -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="card">
+        <div class="toolbar">
+          <div class="section-header" style="margin-bottom:0;">
+            <h2>Focused Exam Quiz (10 Questions)</h2>
+            <p>Strictly testing V(D)J timing, Pre-BCR/Pre-TCR, Positive &amp; Negative Selection, and Central &amp; Peripheral Tolerance.</p>
+          </div>
+          <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+            <span id="quiz-score" class="score-pill">Score: 0 / 10</span>
+            <button id="btn-quiz-reset" class="btn">Reset Quiz</button>
+          </div>
+        </div>
+
+        <div class="toggle-group" style="margin-bottom:1.1rem;" role="group" aria-label="Topic Filter">
+          <button class="toggle-opt active-dark" data-qfilter="all">All (10)</button>
+          <button class="toggle-opt" data-qfilter="vdj">V(D)J &amp; Pre-Receptors</button>
+          <button class="toggle-opt" data-qfilter="sel">Positive &amp; Negative Selection</button>
+          <button class="toggle-opt" data-qfilter="tol">Central &amp; Peripheral Tolerance</button>
+        </div>
+
+        <div id="quiz-container"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Lymphocyte Checkpoints, Selection &amp; Tolerance Lab &bull; Strictly grounded in Lectures 2.5 &amp; 2.6 &bull; Self-contained Single-File App
+  </footer>
+
+  <!-- ======================================================================
+       VANILLA JAVASCRIPT
+       ====================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ====================================================================
+         TOP-LEVEL TAB SWITCHING
+         ==================================================================== */
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.tab;
+          tabBtns.forEach(b => {
+            b.classList.toggle('active', b === btn);
+            b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+          });
+          tabPanels.forEach(p => p.classList.toggle('active', p.id === `tab-${t}`));
+        });
+      });
+
+      /* ====================================================================
+         TAB 1A: SYNCHRONIZED RAG-1/2 & REARRANGEMENT TIMELINE
+         ==================================================================== */
+      const bTimeline = [
+        {
+          name: '1. Early Pro-B Cell',
+          rag: true,
+          ragText: 'ON',
+          chain1: 'H-chain: D–J rearranging',
+          chain2: 'L-chain: Germline',
+          surface: 'Surface Ig: Absent',
+          note: 'No functional protein expressed. First rearrangement is D–J in the heavy chain.'
+        },
+        {
+          name: '2. Late Pro-B Cell',
+          rag: true,
+          ragText: 'ON',
+          chain1: 'H-chain: V_H to DJ_H rearranging',
+          chain2: 'L-chain: Germline',
+          surface: 'Surface Ig: Absent',
+          note: 'Following D–J, V_H to DJ_H rearrangement occurs. Successful rearrangement includes C_μ (IgM class).'
+        },
+        {
+          name: '3. Large Pre-B Cell',
+          rag: false,
+          ragText: 'OFF',
+          chain1: 'H-chain: VDJ rearranged',
+          chain2: 'L-chain: Germline',
+          surface: 'μ chain transiently at surface as part of pre-BCR (mainly intracellular)',
+          note: 'Pre-BCR signaling blocks recombinase machinery (RAG-1/2 OFF), stops H-chain rearrangement, and induces proliferation.'
+        },
+        {
+          name: '4. Small Pre-B Cell',
+          rag: true,
+          ragText: 'ON AGAIN',
+          chain1: 'H-chain: VDJ rearranged',
+          chain2: 'L-chain: V–J rearranging',
+          surface: 'Intracellular μ chain',
+          note: 'Following proliferation, RAG-1/2 are expressed again to rearrange the light-chain genes (V–J).'
+        },
+        {
+          name: '5. Immature B Cell',
+          rag: false,
+          ragText: 'OFF*',
+          chain1: 'H-chain: VDJ rearranged',
+          chain2: 'L-chain: VJ rearranged',
+          surface: 'IgM expressed on cell surface',
+          note: 'Light-chain gene rearrangement stops (*unless RAGs are reactivated for receptor editing upon self-antigen binding).'
+        }
+      ];
+
+      const tTimeline = [
+        {
+          name: '1. DN2 / Pro-T',
+          rag: true,
+          ragText: 'ON',
+          chain1: 'β-chain: D_β to J_β rearranging (γ/δ may also rearrange)',
+          chain2: 'α-chain: Germline',
+          surface: 'CD44+ CD25+, CD3− CD4− CD8−',
+          note: 'Like B cells, rearrangement starts in the VDJ-containing chain—the TCR β-chain.'
+        },
+        {
+          name: '2. DN3 / Small Pre-T',
+          rag: true,
+          ragText: 'ON',
+          chain1: 'β-chain: V_β to DJ_β rearranging (in frame → β protein)',
+          chain2: 'α-chain: Germline',
+          surface: 'CD44low CD25+, intracellular β+, CD3−4−8−',
+          note: 'If a functional β-chain is synthesized, pre-T cells advance; otherwise they are eliminated.'
+        },
+        {
+          name: '3. DN4 / Large Pre-T → Large DP',
+          rag: false,
+          ragText: 'OFF',
+          chain1: 'β-chain: VDJ rearranged',
+          chain2: 'α-chain: Germline (α transcription starts)',
+          surface: 'CD44− CD25−, Pre-TCR (pTα:β:CD3 very low)',
+          note: 'Functioning pre-TCR stops RAGs, stops β rearrangement, induces proliferation, and induces CD4 & CD8 expression.'
+        },
+        {
+          name: '4. Small Double-Positive (DP)',
+          rag: true,
+          ragText: 'ON AGAIN',
+          chain1: 'β-chain: VDJ rearranged',
+          chain2: 'α-chain: V_α to J_α rearranging',
+          surface: 'CD4+ CD8+, surface α:β:CD3 low',
+          note: 'Formation of a rearranged αβ TCR is entirely independent of MHC engagement. Multiple Vα–Jα attempts are possible.'
+        },
+        {
+          name: '5. Positively Selected SP',
+          rag: false,
+          ragText: 'OFF',
+          chain1: 'β-chain: VDJ rearranged',
+          chain2: 'α-chain: VJ rearranged',
+          surface: 'Single-Positive: CD4+8− or CD4−8+, CD3+ αβ TCR',
+          note: 'Once the T cell is positively selected in the cortex, α-chain rearrangement stops permanently.'
+        }
+      ];
+
+      let tlMode = 'b'; // 'b', 't', 'both'
+      let tlStep = 0;
+
+      const btnModeB = document.getElementById('btn-mode-b');
+      const btnModeT = document.getElementById('btn-mode-t');
+      const btnModeBoth = document.getElementById('btn-mode-both');
+      const ragWaveGrid = document.getElementById('rag-wave-grid');
+      const stageDetailContainer = document.getElementById('stage-detail-container');
+      const stageStepLabel = document.getElementById('stage-step-label');
+      const btnStepPrev = document.getElementById('btn-step-prev');
+      const btnStepNext = document.getElementById('btn-step-next');
+
+      function buildDetailCard(item, lineage) {
+        const isB = lineage === 'b';
+        return `
+          <div class="detail-box ${isB ? 'b-accent' : 't-accent'}">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+              <span class="badge ${isB ? 'badge-b' : 'badge-t'}">${isB ? 'B-Cell (Bone Marrow)' : 'T-Cell (Thymus)'}</span>
+              <span class="badge ${item.rag ? 'rag-on' : 'rag-off'}"><span class="rag-dot"></span> RAG-1/2: ${item.ragText}</span>
+            </div>
+            <h3 style="font-size:1.08rem; font-weight:800; margin-top:0.5rem;">${item.name}</h3>
+            <div class="kv-list">
+              <div class="kv-row"><span class="kv-label">${isB ? 'Heavy Chain Status' : 'TCR β-Chain Status'}</span>${item.chain1}</div>
+              <div class="kv-row"><span class="kv-label">${isB ? 'Light Chain Status' : 'TCR α-Chain Status'}</span>${item.chain2}</div>
+              <div class="kv-row"><span class="kv-label">Surface Expression / Markers</span>${item.surface}</div>
+              <div class="kv-row" style="background:${isB ? '#eff6ff' : '#ecfdf5'};"><span class="kv-label">Checkpoint Note</span>${item.note}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderTimeline() {
+        btnModeB.className = 'toggle-opt' + (tlMode === 'b' ? ' active-b' : '');
+        btnModeT.className = 'toggle-opt' + (tlMode === 't' ? ' active-t' : '');
+        btnModeBoth.className = 'toggle-opt' + (tlMode === 'both' ? ' active-dark' : '');
+
+        const activeList = tlMode === 't' ? tTimeline : bTimeline;
+
+        ragWaveGrid.innerHTML = activeList.map((s, i) => {
+          const isAct = i === tlStep;
+          const actCls = isAct ? (tlMode === 't' ? ' active-t' : ' active-b') : '';
+          const label = tlMode === 'both' ? `Stage ${i + 1}` : s.name;
+          return `
+            <button class="wave-cell${actCls}" data-step="${i}">
+              <div style="font-size:0.78rem; font-weight:800; color:var(--text-primary);">${label}</div>
+              <div class="wave-bar ${s.rag ? 'on' : 'off'}"></div>
+              <div style="font-size:0.72rem; font-weight:700; color:${s.rag ? '#b45309' : '#64748b'};">RAG-1/2: ${s.ragText}</div>
+            </button>
+          `;
+        }).join('');
+
+        ragWaveGrid.querySelectorAll('.wave-cell').forEach(cell => {
+          cell.addEventListener('click', () => {
+            tlStep = Number(cell.dataset.step);
+            renderTimeline();
+          });
+        });
+
+        stageStepLabel.textContent = `Step ${tlStep + 1} of 5`;
+        btnStepPrev.disabled = tlStep === 0;
+        btnStepNext.disabled = tlStep === 4;
+
+        if (tlMode === 'both') {
+          stageDetailContainer.style.gridTemplateColumns = '';
+          stageDetailContainer.innerHTML = buildDetailCard(bTimeline[tlStep], 'b') + buildDetailCard(tTimeline[tlStep], 't');
+        } else {
+          stageDetailContainer.style.gridTemplateColumns = '1fr';
+          stageDetailContainer.innerHTML = buildDetailCard(activeList[tlStep], tlMode);
+        }
+      }
+
+      btnModeB.addEventListener('click', () => { tlMode = 'b'; renderTimeline(); });
+      btnModeT.addEventListener('click', () => { tlMode = 't'; renderTimeline(); });
+      btnModeBoth.addEventListener('click', () => { tlMode = 'both'; renderTimeline(); });
+      btnStepPrev.addEventListener('click', () => { if (tlStep > 0) { tlStep--; renderTimeline(); } });
+      btnStepNext.addEventListener('click', () => { if (tlStep < 4) { tlStep++; renderTimeline(); } });
+      renderTimeline();
+
+      /* ====================================================================
+         TAB 1B: PRE-BCR & PRE-TCR MOLECULAR INSPECTOR
+         ==================================================================== */
+      const partInfo = {
+        'pbcr-heavy': {
+          target: 'readout-pbcr',
+          title: 'Rearranged Heavy Chain (VDJ_H + C_μ)',
+          body: 'Produced after successful D–J (early pro-B) and V_H–DJ_H (late pro-B) rearrangement paired with C_μ (IgM class). Forms the core of the pre-B cell receptor.'
+        },
+        'pbcr-slc': {
+          target: 'readout-pbcr',
+          title: 'Surrogate Light Chain (VpreB and λ5)',
+          body: 'Because the pre-B cell receptor is lacking a rearranged light chain, the surrogate light chain (VpreB + λ5) is added to test the functionality of the μ heavy chain.'
+        },
+        'pbcr-igab': {
+          target: 'readout-pbcr',
+          title: 'Signal Transduction Subunits (Igα & Igβ)',
+          body: 'Associated signaling molecules that transmit the pre-BCR signal, blocking RAG-1/2 expression, halting heavy-chain rearrangement, and inducing pre-B cell proliferation.'
+        },
+        'ptcr-beta': {
+          target: 'readout-ptcr',
+          title: 'Rearranged TCR β-Chain (VDJ_β + C_β)',
+          body: 'First TCR chain to rearrange (D_β–J_β then V_β–DJ_β) because it contains V, D, and J fragments. Must be tested before moving to α-chain rearrangement.'
+        },
+        'ptcr-pta': {
+          target: 'readout-ptcr',
+          title: 'Surrogate α-Chain (pTα)',
+          body: 'Pairs with the rearranged TCR β-chain to form the pre-TCR and test β-chain functionality before α-chain rearrangement begins in DP thymocytes.'
+        },
+        'ptcr-cd3': {
+          target: 'readout-ptcr',
+          title: 'CD3 Signaling Complex',
+          body: 'Flanks the TCR/pre-TCR to deliver intracellular signals that stop RAGs, stop β-chain rearrangement, drive proliferation, and induce CD4 & CD8 expression.'
+        }
+      };
+
+      document.querySelectorAll('.clickable-part').forEach(el => {
+        el.addEventListener('click', () => {
+          const info = partInfo[el.dataset.part];
+          if (!info) return;
+          const box = document.getElementById(info.target);
+          box.innerHTML = `<strong>${info.title}</strong>${info.body}`;
+        });
+      });
+
+      /* ====================================================================
+         TAB 1C: REPEATED REARRANGEMENT SIMULATOR
+         ==================================================================== */
+      let repMode = 'b';
+      let repState = null;
+
+      const btnRepB = document.getElementById('btn-rep-b');
+      const btnRepT = document.getElementById('btn-rep-t');
+      const btnRepRandom = document.getElementById('btn-rep-random');
+      const btnRepFail = document.getElementById('btn-rep-fail');
+      const btnRepPass = document.getElementById('btn-rep-pass');
+      const btnRepReset = document.getElementById('btn-rep-reset');
+      const elRepAttempts = document.getElementById('rep-attempts');
+      const elRepLog = document.getElementById('rep-log');
+
+      function initRep() {
+        repState = {
+          chr: 1,
+          attempts: 0,
+          done: false,
+          c1: { idx: 0, max: 3, st: 'Germline', res: null },
+          c2: { idx: 0, max: 3, st: 'Germline', res: null }
+        };
+        elRepLog.className = 'sim-log';
+        elRepLog.innerHTML = 'Click <strong>Attempt V–J Join</strong> (or force a Frameshift / Productive Join) to see how repeated rearrangements work across Chromosome 1 and Chromosome 2.';
+        renderRep();
+      }
+
+      function buildStrip(cObj, isB) {
+        const pre = isB ? 'κ' : 'α';
+        const vList = [`V${pre}n`, `V${pre}2`, `V${pre}1`];
+        const jList = [`J${pre}1`, `J${pre}2`, `J${pre}3`, `J${pre}4`, `J${pre}5`];
+        let h = '';
+        vList.forEach((v, i) => {
+          const ord = 2 - i;
+          let cls = 'seg seg-v';
+          if (ord < cObj.idx) cls += ' seg-used';
+          if (ord === cObj.idx - 1 && cObj.res === 'pass') cls = 'seg seg-pass';
+          h += `<span class="${cls}">${v}</span>`;
+        });
+        h += `<span style="color:#94a3b8; font-weight:800;">—</span>`;
+        jList.forEach((j, i) => {
+          let cls = 'seg seg-j';
+          if (i < cObj.idx) cls += ' seg-used';
+          if (i === cObj.idx - 1 && cObj.res === 'pass') cls = 'seg seg-pass';
+          else if (i === cObj.idx - 1 && cObj.res === 'fail') cls = 'seg seg-fail';
+          h += `<span class="${cls}">${j}</span>`;
+        });
+        h += `<span style="color:#94a3b8; font-weight:800;">—</span>`;
+        h += `<span class="seg seg-c">C${pre}</span>`;
+        return h;
+      }
+
+      function renderRep() {
+        const isB = repMode === 'b';
+        btnRepB.className = 'toggle-opt' + (isB ? ' active-b' : '');
+        btnRepT.className = 'toggle-opt' + (!isB ? ' active-t' : '');
+        btnRepRandom.className = 'btn ' + (isB ? 'btn-b' : 'btn-t');
+        btnRepRandom.disabled = repState.done;
+        btnRepFail.disabled = repState.done;
+        btnRepPass.disabled = repState.done;
+        elRepAttempts.textContent = `Attempts: ${repState.attempts}`;
+
+        document.getElementById('rep-chr1').className = 'chrom-box' + (!repState.done && repState.chr === 1 ? (isB ? ' active-b' : ' active-t') : '');
+        document.getElementById('rep-chr2').className = 'chrom-box' + (!repState.done && repState.chr === 2 ? (isB ? ' active-b' : ' active-t') : '');
+        document.getElementById('rep-chr1-st').textContent = repState.c1.st;
+        document.getElementById('rep-chr2-st').textContent = repState.c2.st;
+        document.getElementById('rep-chr1-strip').innerHTML = buildStrip(repState.c1, isB);
+        document.getElementById('rep-chr2-strip').innerHTML = buildStrip(repState.c2, isB);
+      }
+
+      function runRepAttempt(force) {
+        if (repState.done) return;
+        repState.attempts++;
+        const isB = repMode === 'b';
+        const cur = repState.chr === 1 ? repState.c1 : repState.c2;
+        cur.idx++;
+
+        const ok = force === 'pass' ? true : (force === 'fail' ? false : Math.random() < 0.35);
+        if (ok) {
+          cur.res = 'pass';
+          cur.st = 'Productive In-Frame Join!';
+          repState.done = true;
+          elRepLog.className = 'sim-log success';
+          elRepLog.innerHTML = isB
+            ? `<strong>Productive Light Chain on Chromosome ${repState.chr}!</strong> Pre-B cell with functioning heavy and light chain becomes an <strong>Immature B cell (surface IgM+)</strong>.`
+            : `<strong>Productive TCR α-Chain on Chromosome ${repState.chr}!</strong> Double-positive (CD4+ CD8+) thymocyte expresses surface <strong>αβ TCR</strong> (entirely independent of MHC engagement).`;
+        } else {
+          cur.res = 'fail';
+          if (cur.idx < cur.max) {
+            cur.st = `Nonproductive (${cur.idx}/${cur.max} tried)`;
+            elRepLog.className = 'sim-log warn';
+            elRepLog.innerHTML = `<strong>Nonproductive Join (Frameshift) on Chromosome ${repState.chr}!</strong> V+J rearrangement caused a frameshift and non-translatable protein. Unused upstream V and downstream J segments remain—try again!`;
+          } else if (repState.chr === 1) {
+            cur.st = 'Exhausted (Nonproductive)';
+            repState.chr = 2;
+            elRepLog.className = 'sim-log warn';
+            elRepLog.innerHTML = `<strong>Chromosome 1 Failed Multiple Times!</strong> Switching rearrangement to <strong>Chromosome 2</strong> to increase the chance of a functional chain.`;
+          } else {
+            cur.st = 'Exhausted (Nonproductive)';
+            repState.done = true;
+            elRepLog.className = 'sim-log danger';
+            elRepLog.innerHTML = `<strong>Apoptosis!</strong> No functional ${isB ? 'light chain' : 'TCR α-chain'} could be formed on either chromosome. The cell dies of apoptosis.`;
+          }
+        }
+        renderRep();
+      }
+
+      btnRepB.addEventListener('click', () => { repMode = 'b'; initRep(); });
+      btnRepT.addEventListener('click', () => { repMode = 't'; initRep(); });
+      btnRepRandom.addEventListener('click', () => runRepAttempt('random'));
+      btnRepFail.addEventListener('click', () => runRepAttempt('fail'));
+      btnRepPass.addEventListener('click', () => runRepAttempt('pass'));
+      btnRepReset.addEventListener('click', initRep);
+      initRep();
+
+      /* ====================================================================
+         TAB 2A: INTERACTIVE THYMIC SELECTION SIMULATOR
+         ==================================================================== */
+      let thyState = { stage: 'start', sp: null, aire: true };
+
+      const thySvgWrap = document.getElementById('thymus-svg-wrap');
+      const thyLog = document.getElementById('thymus-log');
+      const btnNegWeak = document.getElementById('btn-neg-weak');
+      const btnNegStrong = document.getElementById('btn-neg-strong');
+      const medLockBadge = document.getElementById('medulla-lock-badge');
+      const btnAire = document.getElementById('btn-aire-toggle');
+      const aireDesc = document.getElementById('aire-desc');
+
+      function renderThymusSVG() {
+        const s = thyState;
+        let cellX = 240, cellY = 115, cellFill = '#059669', cellText = 'DP (CD4+8+)', statusTxt = 'Testing MHC in Cortex';
+        if (s.stage === 'pos-fail') {
+          cellX = 240; cellY = 115; cellFill = '#e11d48'; cellText = 'Apoptosis'; statusTxt = 'Failed Positive Selection (2–3 days)';
+        } else if (s.stage === 'medulla') {
+          cellX = 240; cellY = 248; cellFill = '#2563eb'; cellText = s.sp; statusTxt = 'Migrated to Medulla (Negative Selection)';
+        } else if (s.stage === 'neg-pass') {
+          cellX = 410; cellY = 265; cellFill = '#059669'; cellText = s.sp; statusTxt = 'Exported to Periphery (<5% survive)';
+        } else if (s.stage === 'neg-fail') {
+          cellX = 240; cellY = 248; cellFill = '#e11d48'; cellText = 'Eliminated'; statusTxt = 'Failed Negative Selection (Self-Reactive)';
+        }
+
+        thySvgWrap.innerHTML = `
+          <svg viewBox="0 0 480 340" xmlns="http://www.w3.org/2000/svg">
+            <!-- Cortex -->
+            <rect x="12" y="12" width="456" height="150" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+            <text x="26" y="34" font-size="11.5" font-weight="800" fill="#1d4ed8">CORTEX (Positive Selection)</text>
+            <rect x="26" y="46" width="145" height="44" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="98" y="65" text-anchor="middle" font-size="10" font-weight="800" fill="#1e3a8a">Cortical Epithelial Cell</text>
+            <text x="98" y="80" text-anchor="middle" font-size="9.5" fill="#1d4ed8">MHC I &amp; MHC II + Self-Ag</text>
+
+            <!-- Cortico-Medullary Junction -->
+            <line x1="12" y1="170" x2="468" y2="170" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6,4"/>
+            <text x="240" y="166" text-anchor="middle" font-size="9.5" font-weight="800" fill="#64748b">CORTICO-MEDULLARY JUNCTION</text>
+
+            <!-- Medulla -->
+            <rect x="12" y="178" width="456" height="150" rx="14" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+            <text x="26" y="200" font-size="11.5" font-weight="800" fill="#b45309">MEDULLA (Negative Selection)</text>
+            <rect x="26" y="212" width="150" height="52" rx="8" fill="${s.aire ? '#fef3c7' : '#f1f5f9'}" stroke="${s.aire ? '#d97706' : '#94a3b8'}" stroke-width="1.5"/>
+            <text x="101" y="230" text-anchor="middle" font-size="10" font-weight="800" fill="#92400e">Medullary Epithelial Cell</text>
+            <text x="101" y="244" text-anchor="middle" font-size="9.5" font-weight="700" fill="${s.aire ? '#059669' : '#e11d48'}">AIRE: ${s.aire ? 'ON (Organ Proteins)' : 'OFF (Limited Self-Ag)'}</text>
+            <text x="101" y="257" text-anchor="middle" font-size="9" fill="#64748b">+ DCs &amp; Macrophages</text>
+
+            <!-- Active Thymocyte -->
+            <circle cx="${cellX}" cy="${cellY}" r="34" fill="${cellFill}" stroke="#0f172a" stroke-width="2"/>
+            <text x="${cellX}" y="${cellY + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">${cellText}</text>
+            <text x="340" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">${statusTxt}</text>
+          </svg>
+        `;
+      }
+
+      document.getElementById('btn-pos-none').addEventListener('click', () => {
+        thyState.stage = 'pos-fail';
+        thyState.sp = null;
+        btnNegWeak.disabled = true;
+        btnNegStrong.disabled = true;
+        medLockBadge.textContent = 'Eliminated in Cortex';
+        thyLog.className = 'sim-log danger';
+        thyLog.innerHTML = '<strong>No MHC Recognition:</strong> Lack of MHC:peptide binding triggers further TCR &alpha;-chain rearrangement. If the thymocyte still fails to interact within its <strong>2&ndash;3 day lifespan</strong>, it is eliminated (apoptosis).';
+        renderThymusSVG();
+      });
+
+      document.getElementById('btn-pos-mhc1').addEventListener('click', () => {
+        thyState.stage = 'medulla';
+        thyState.sp = 'CD8+ CD4−';
+        btnNegWeak.disabled = false;
+        btnNegStrong.disabled = false;
+        medLockBadge.textContent = 'Ready in Medulla';
+        thyLog.className = 'sim-log success';
+        thyLog.innerHTML = '<strong>Positive Selection (MHC Class I):</strong> Thymocyte is rescued! TCR &alpha;-chain rearrangement stops, and it becomes a <strong>Single-Positive CD8+ CD4&minus;</strong> thymocyte migrating to the medulla.';
+        renderThymusSVG();
+      });
+
+      document.getElementById('btn-pos-mhc2').addEventListener('click', () => {
+        thyState.stage = 'medulla';
+        thyState.sp = 'CD4+ CD8−';
+        btnNegWeak.disabled = false;
+        btnNegStrong.disabled = false;
+        medLockBadge.textContent = 'Ready in Medulla';
+        thyLog.className = 'sim-log success';
+        thyLog.innerHTML = '<strong>Positive Selection (MHC Class II):</strong> Thymocyte is rescued! TCR &alpha;-chain rearrangement stops, and it becomes a <strong>Single-Positive CD4+ CD8&minus;</strong> thymocyte migrating to the medulla.';
+        renderThymusSVG();
+      });
+
+      btnNegWeak.addEventListener('click', () => {
+        thyState.stage = 'neg-pass';
+        thyLog.className = 'sim-log success';
+        thyLog.innerHTML = `<strong>Passed Negative Selection!</strong> This mature <strong>${thyState.sp}</strong> T cell did not bind self-MHC:peptide too strongly and is exported to the periphery (part of the <strong>&lt;5%</strong> of thymocytes that survive).`;
+        renderThymusSVG();
+      });
+
+      btnNegStrong.addEventListener('click', () => {
+        thyState.stage = 'neg-fail';
+        thyLog.className = 'sim-log danger';
+        thyLog.innerHTML = '<strong>Failed Negative Selection!</strong> The thymocyte interacted too strongly (strong enough to be activated) with MHC:self-peptide in the medulla and is eliminated.';
+        renderThymusSVG();
+      });
+
+      btnAire.addEventListener('click', () => {
+        thyState.aire = !thyState.aire;
+        btnAire.textContent = thyState.aire ? 'AIRE: ON' : 'AIRE: OFF';
+        btnAire.className = thyState.aire ? 'btn btn-t' : 'btn btn-rose';
+        aireDesc.innerHTML = thyState.aire
+          ? '<strong>AIRE is ON:</strong> Medullary epithelial cells express proteins usually restricted to other organs, enabling broad testing of thymocyte self-reactivity in the medulla.'
+          : '<strong>AIRE is OFF:</strong> Without AIRE, organ-restricted self-proteins are not expressed in the medulla, reducing central negative selection coverage.';
+        renderThymusSVG();
+      });
+
+      renderThymusSVG();
+
+      /* ====================================================================
+         TAB 3A: TWO-CHECKPOINT TOLERANCE EXPLORER
+         ==================================================================== */
+      const btnTolB = document.getElementById('btn-tol-b');
+      const btnTolT = document.getElementById('btn-tol-t');
+      const tolContent = document.getElementById('tol-content');
+
+      function renderTolerance(lin) {
+        const isB = lin === 'b';
+        btnTolB.className = 'toggle-opt' + (isB ? ' active-b' : '');
+        btnTolT.className = 'toggle-opt' + (!isB ? ' active-t' : '');
+
+        if (isB) {
+          tolContent.innerHTML = `
+            <div class="tol-card" style="border-left:4px solid var(--b-primary); background:var(--b-bg);">
+              <h3><span class="badge badge-b">Step 1</span> Central Tolerance (Bone Marrow)</h3>
+              <ul>
+                <li>Self antigens are expressed in the bone marrow by <strong>APCs and stromal cells</strong>.</li>
+                <li><strong>No self-reaction:</strong> Immature B cell (IgM+) migrates to secondary lymphoid organs for further maturation.</li>
+                <li><strong>Interaction with multivalent self molecule:</strong> RAGs try further rearrangement of the light chain (<strong>Receptor Editing</strong>).</li>
+                <li><strong>Continued interaction:</strong> B cell is eliminated by apoptosis (<strong>Clonal Deletion</strong>).</li>
+                <li><strong>Failure of central tolerance:</strong> Self-reactive B cells migrate to the periphery, leading to autoimmune diseases such as <strong>rheumatoid arthritis</strong> and <strong>systemic lupus erythematosus (SLE)</strong>.</li>
+              </ul>
+            </div>
+            <div class="tol-card" style="border-left:4px solid var(--amber); background:var(--amber-bg);">
+              <h3><span class="badge badge-amber">Step 2</span> Peripheral Tolerance &amp; Spleen Survival</h3>
+              <ul>
+                <li><strong>Why needed?</strong> Most antigens are expressed in (or can reach) the bone marrow, <strong>but not all</strong>.</li>
+                <li>Newly emigrated transitional B cells (high IgM, low IgD; &mu;+) encountering and activated by multivalent self antigen <strong>in the absence of inflammation</strong> undergo <strong>clonal deletion (apoptosis)</strong>.</li>
+                <li><strong>Final maturation in the spleen (white pulp follicles):</strong> Transitional B cells (T1 &rarr; T2) entering the follicle receive survival signal <strong>BAFF</strong> (from <strong>follicular dendritic cells</strong> via <strong>BAFF-R</strong>) and mature into IgD-high (&mu;+&delta;+) <strong>follicular B cells</strong> (recirculating in blood) or <strong>marginal zone B cells</strong> (remain in spleen).</li>
+                <li>Transitional B cells excluded from the follicle (no survival signal within <strong>2&ndash;3 days</strong>) die; self-reactive cells can also become <strong>anergic</strong> and die.</li>
+              </ul>
+            </div>
+          `;
+        } else {
+          tolContent.innerHTML = `
+            <div class="tol-card" style="border-left:4px solid var(--t-primary); background:var(--t-bg);">
+              <h3><span class="badge badge-t">Step 1</span> Central Tolerance (Thymic Medulla)</h3>
+              <ul>
+                <li>Cells that pass positive selection in the cortex undergo <strong>negative selection in the medulla</strong>.</li>
+                <li><strong>Medullary epithelial cells</strong>, <strong>dendritic cells</strong>, and <strong>macrophages</strong> express self antigens on MHC to test thymocyte self-reactivity.</li>
+                <li><strong>AIRE</strong> is a gene expressed in medullary epithelial cells that allows expression of proteins usually restricted to other organs.</li>
+                <li>Thymocytes that interact <strong>too strongly (strong enough to be activated)</strong> with MHC:self-peptide complexes are eliminated.</li>
+              </ul>
+            </div>
+            <div class="tol-card" style="border-left:4px solid var(--rose); background:var(--rose-bg);">
+              <h3><span class="badge badge-rose">Step 2</span> Peripheral Tolerance (Periphery)</h3>
+              <ul>
+                <li><strong>Why needed?</strong> Not all antigens might be tested in the medulla of the thymus.</li>
+                <li>If T cells that leave the thymus encounter MHC:peptide complexes and are activated <strong>in the absence of inflammation</strong>, they are also eliminated.</li>
+              </ul>
+            </div>
+          `;
+        }
+      }
+
+      btnTolB.addEventListener('click', () => renderTolerance('b'));
+      btnTolT.addEventListener('click', () => renderTolerance('t'));
+      renderTolerance('b');
+
+      /* ====================================================================
+         TAB 3B: INTERACTIVE FATE PREDICTOR (8 SCENARIOS)
+         ==================================================================== */
+      const fateCases = [
+        {
+          tag: 'B-Cell Central Tolerance',
+          cls: 'badge-b',
+          title: 'Case 1: Immature IgM+ B Cell Binds Multivalent Self-Antigen in Bone Marrow',
+          desc: 'An immature B cell in the bone marrow strongly binds a multivalent self molecule displayed on a stromal cell.',
+          opts: ['Receptor editing (RAGs re-rearrange light chain); if still self-reactive, clonal deletion (apoptosis)', 'Immediate maturation into a high-IgD follicular B cell', 'Positive selection via MHC Class II', 'Migration to the spleen to receive BAFF'],
+          ans: 0,
+          exp: 'In bone marrow central tolerance, self-reactive immature B cells use RAGs for receptor editing of the light chain; if self-reactivity persists, they undergo clonal deletion (apoptosis).'
+        },
+        {
+          tag: 'B-Cell Peripheral Tolerance',
+          cls: 'badge-b',
+          title: 'Case 2: Transitional B Cell Activated by Self-Antigen Without Inflammation',
+          desc: 'A newly emigrated transitional B cell (high IgM, low IgD) encounters and is activated by a multivalent self antigen in the periphery in the absence of inflammation.',
+          opts: ['Differentiates into a plasma cell', 'Undergoes clonal deletion (apoptosis)', 'Returns to the bone marrow for heavy-chain rearrangement', 'Becomes a marginal zone B cell'],
+          ans: 1,
+          exp: 'Newly emigrated B cells encountering and activated by self antigens in the absence of inflammation undergo clonal deletion.'
+        },
+        {
+          tag: 'Spleen Final Maturation',
+          cls: 'badge-b',
+          title: 'Case 3: Transitional B Cell (T1) Enters Splenic Follicle & Binds BAFF',
+          desc: 'A transitional B cell enters the splenic white pulp B-cell follicle and binds BAFF produced by follicular dendritic cells via BAFF-R.',
+          opts: ['Dies within 2–3 days', 'Undergoes receptor editing', 'Survives and matures into IgM+ IgD+ (high IgD) follicular or marginal zone B cell', 'Migrates to the thymic medulla'],
+          ans: 2,
+          exp: 'BAFF from follicular dendritic cells provides the required survival signal for T1 → T2 maturation into follicular B cells (recirculating) or marginal zone B cells (spleen).'
+        },
+        {
+          tag: 'Spleen Survival Clock',
+          cls: 'badge-b',
+          title: 'Case 4: Transitional B Cell Excluded from Splenic Follicle for 3 Days',
+          desc: 'A transitional B cell is excluded from the splenic follicle and receives no BAFF survival signal for 3 days after leaving the bone marrow.',
+          opts: ['Dies (apoptosis within 2–3 days)', 'Survives indefinitely in the blood', 'Re-expresses RAG-1/2 to edit its heavy chain', 'Becomes a mature follicular B cell'],
+          ans: 0,
+          exp: 'Immature/transitional B cells excluded from the follicle die within 2–3 days if they do not receive survival signals.'
+        },
+        {
+          tag: 'T-Cell Positive Selection',
+          cls: 'badge-t',
+          title: 'Case 5: CD4+ CD8+ Thymocyte Fails to Recognize Cortical MHC:Peptide',
+          desc: 'A double-positive thymocyte in the thymic cortex fails to recognize any MHC I or MHC II:peptide complex on cortical epithelial cells.',
+          opts: ['Exports to lymph nodes as a CD4+ T cell', 'Attempts further TCR α-chain rearrangement; if it still fails within 2–3 days, eliminated', 'Migrates to the medulla for AIRE testing', 'Stops RAG expression immediately'],
+          ans: 1,
+          exp: 'Lack of MHC:peptide recognition causes further α-chain rearrangement; DP thymocytes that keep not interacting within 2–3 days are eliminated.'
+        },
+        {
+          tag: 'T-Cell Negative Selection',
+          cls: 'badge-t',
+          title: 'Case 6: Positively Selected Thymocyte Binds AIRE-Expressed Self-Protein Strongly',
+          desc: 'A positively selected thymocyte enters the thymic medulla and binds strongly (activating interaction) to an organ-restricted self protein expressed via AIRE.',
+          opts: ['Exported to the periphery as a mature T cell', 'Eliminated by negative selection', 'Undergoes receptor editing of the β-chain', 'Returns to the cortex to switch coreceptors'],
+          ans: 1,
+          exp: 'Thymocytes that interact too strongly (strong enough to be activated) with MHC:self-peptide complexes in the medulla are eliminated.'
+        },
+        {
+          tag: 'T-Cell Peripheral Tolerance',
+          cls: 'badge-t',
+          title: 'Case 7: Mature T Cell Activated by Untested Self-MHC:Peptide Without Inflammation',
+          desc: 'A mature T cell leaves the thymus and is activated in the periphery by an MHC:self-peptide complex in the absence of inflammation.',
+          opts: ['Eliminated (peripheral tolerance)', 'Proliferates into effector killer T cells', 'Migrates back to the thymus', 'Switches to a B cell'],
+          ans: 0,
+          exp: 'Because not all antigens are tested in the thymic medulla, T cells activated by MHC:peptide in the absence of inflammation in the periphery are also eliminated.'
+        },
+        {
+          tag: 'Clinical Consequence',
+          cls: 'badge-rose',
+          title: 'Case 8: Central Tolerance Fails in the Bone Marrow',
+          desc: 'Self-reactive immature B cells fail to be edited or deleted in the bone marrow and escape into the periphery.',
+          opts: ['Increased risk of autoimmune diseases (rheumatoid arthritis, systemic lupus erythematosus)', 'Complete absence of all T cells', 'Failure of positive selection in the cortex', 'Blocked pre-BCR formation'],
+          ans: 0,
+          exp: 'If central tolerance fails, self-reactive B cells migrate to the periphery, contributing to autoimmune diseases such as rheumatoid arthritis and systemic lupus erythematosus.'
+        }
+      ];
+
+      let fIdx = 0, fScore = 0, fDone = false;
+      const elFCounter = document.getElementById('fate-counter');
+      const elFScore = document.getElementById('fate-score');
+      const elFBadge = document.getElementById('fate-badge');
+      const elFTitle = document.getElementById('fate-title');
+      const elFDesc = document.getElementById('fate-desc');
+      const elFOpts = document.getElementById('fate-options');
+      const elFFb = document.getElementById('fate-feedback');
+      const btnFNext = document.getElementById('btn-fate-next');
+      const btnFRestart = document.getElementById('btn-fate-restart');
+
+      function renderFate() {
+        const c = fateCases[fIdx];
+        fDone = false;
+        elFCounter.textContent = `Case ${fIdx + 1} of ${fateCases.length}`;
+        elFScore.textContent = `Score: ${fScore} / ${fateCases.length}`;
+        elFBadge.innerHTML = `<span class="badge ${c.cls}">${c.tag}</span>`;
+        elFTitle.textContent = c.title;
+        elFDesc.textContent = c.desc;
+        elFFb.style.display = 'none';
+        btnFNext.style.display = 'none';
+        btnFRestart.style.display = 'none';
+
+        elFOpts.innerHTML = c.opts.map((o, i) => `<button class="fate-btn" data-i="${i}">${o}</button>`).join('');
+        elFOpts.querySelectorAll('.fate-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (fDone) return;
+            fDone = true;
+            const pick = Number(btn.dataset.i);
+            const ok = pick === c.ans;
+            if (ok) fScore++;
+            elFScore.textContent = `Score: ${fScore} / ${fateCases.length}`;
+            elFOpts.querySelectorAll('.fate-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === c.ans) b.classList.add('correct');
+              else if (i === pick && !ok) b.classList.add('wrong');
+            });
+            elFFb.style.display = 'block';
+            elFFb.className = `sim-log ${ok ? 'success' : 'danger'}`;
+            elFFb.innerHTML = `<strong>${ok ? 'Correct!' : 'Incorrect:'}</strong> ${c.exp}`;
+            if (fIdx < fateCases.length - 1) btnFNext.style.display = 'inline-flex';
+            else btnFRestart.style.display = 'inline-flex';
+          });
+        });
+      }
+
+      btnFNext.addEventListener('click', () => { fIdx++; renderFate(); });
+      btnFRestart.addEventListener('click', () => { fIdx = 0; fScore = 0; renderFate(); });
+      renderFate();
+
+      /* ====================================================================
+         TAB 4: FOCUSED EXAM QUIZ (10 QUESTIONS)
+         ==================================================================== */
+      const quizData = [
+        {
+          topic: 'vdj',
+          tag: 'V(D)J & Pre-Receptors',
+          q: '1. What is the exact sequential order of heavy-chain rearrangement in pro-B cells?',
+          opts: ['V–J in early pro-B, then D–J in late pro-B', 'D–J in early pro-B, then V_H to DJ_H in late pro-B', 'V_H to DJ_H in early pro-B, then D–J in late pro-B', 'Heavy and light chains rearrange simultaneously in early pro-B'],
+          ans: 1,
+          exp: 'The first rearrangement is D–J in the heavy chain (early pro-B cell), followed by V_H to DJ_H rearrangement in late pro-B cells.'
+        },
+        {
+          topic: 'vdj',
+          tag: 'V(D)J & Pre-Receptors',
+          q: '2. Which components form the pre-B cell receptor, and what is its immediate effect on RAG-1/2?',
+          opts: ['VDJ + C_μ heavy chain, surrogate light chain (VpreB/λ5), and Igα/Igβ; blocks RAG-1/2 expression', 'Rearranged light chain + IgD; activates RAG-1/2 expression', 'TCR β-chain + pTα + CD3; blocks RAG-1/2 expression', 'VDJ + C_μ + BAFF-R; keeps RAG-1/2 permanently ON'],
+          ans: 0,
+          exp: 'VDJ + C_μ pairs with the surrogate light chain (VpreB and λ5) and Igα/Igβ to form the pre-BCR, whose signaling blocks RAG-1/2 expression and induces proliferation.'
+        },
+        {
+          topic: 'vdj',
+          tag: 'V(D)J & Pre-Receptors',
+          q: '3. Which TCR chain rearranges first, and what surrogate chain tests its functionality?',
+          opts: ['α-chain (V_α–J_α), tested by λ5', 'β-chain (D_β–J_β then V_β–DJ_β), tested by the surrogate α-chain (pTα)', 'γ-chain, tested by VpreB', 'δ-chain, tested by CD4'],
+          ans: 1,
+          exp: 'Like B cells, rearrangement starts in the chain with VDJ fragments—the TCR β-chain (D_β–J_β then V_β–DJ_β)—which is tested by pairing with the surrogate α-chain (pTα).'
+        },
+        {
+          topic: 'vdj',
+          tag: 'V(D)J & Pre-Receptors',
+          q: '4. Which set lists the four outcomes of signaling through a functioning pre-T cell receptor?',
+          opts: ['Activates RAGs, starts β rearrangement, induces apoptosis, blocks CD4/CD8', 'Stops RAGs expression, stops β-chain rearrangement, induces proliferation, induces CD4 and CD8 expression', 'Induces IgM expression, activates AIRE, drives BAFF binding, halts proliferation', 'Triggers receptor editing, deletes CD3, exports DN3 cells, blocks α transcription'],
+          ans: 1,
+          exp: 'A functioning pre-TCR stops RAGs expression, stops β-chain rearrangement, induces proliferation, and induces expression of CD4 and CD8.'
+        },
+        {
+          topic: 'vdj',
+          tag: 'V(D)J & Pre-Receptors',
+          q: '5. When does TCR α-chain rearrangement occur, and does forming an αβ TCR require MHC engagement?',
+          opts: ['In DN2 thymocytes; strictly requires MHC II engagement', 'In CD4+ CD8+ double-positive thymocytes; formation of a rearranged αβ TCR is entirely independent of MHC engagement', 'In the thymic medulla; requires AIRE and MHC I', 'In mature peripheral T cells; requires inflammation'],
+          ans: 1,
+          exp: 'TCR α-chain rearrangement (V_α to J_α) takes place in CD4+ CD8+ double-positive thymocytes, and formation of a rearranged αβ TCR is entirely independent of MHC engagement.'
+        },
+        {
+          topic: 'sel',
+          tag: 'Positive & Negative Selection',
+          q: '6. What is the lifespan of CD4+ CD8+ thymocytes without positive selection rescue, and what happens if they fail to recognize MHC:peptide?',
+          opts: ['2–3 days; lack of recognition triggers further α-chain rearrangement, and continued failure leads to elimination', '30 days; they automatically become CD4+ T cells', '2–3 hours; they immediately migrate to the spleen', 'Indefinite; they undergo receptor editing of the β-chain'],
+          ans: 0,
+          exp: 'CD4+ CD8+ thymocytes have a limited lifespan of 2–3 days unless rescued by positive selection; lack of MHC:peptide recognition causes further α-chain rearrangement, followed by elimination if they keep not interacting.'
+        },
+        {
+          topic: 'sel',
+          tag: 'Positive & Negative Selection',
+          q: '7. What is the role of the AIRE gene in thymic negative selection?',
+          opts: ['It drives V_β to DJ_β rearrangement in the cortex', 'It is expressed in medullary epithelial cells to allow expression of proteins usually restricted to other organs', 'It induces CD4 and CD8 expression on DN4 thymocytes', 'It produces BAFF in the thymic cortex'],
+          ans: 1,
+          exp: 'AIRE is expressed in medullary epithelial cells and allows expression of proteins usually restricted to other organs so thymocyte self-reactivity can be tested in the medulla.'
+        },
+        {
+          topic: 'tol',
+          tag: 'Central & Peripheral Tolerance',
+          q: '8. How does B-cell central tolerance handle an immature IgM+ B cell that binds a multivalent self antigen in the bone marrow, and what can happen if it fails?',
+          opts: ['Receptor editing (RAGs re-rearrange light chain) followed by clonal deletion (apoptosis) if reactivity continues; failure is linked to rheumatoid arthritis and SLE', 'Immediate positive selection into a memory cell; failure causes no disease', 'BAFF-mediated survival; failure blocks IgD splicing', 'Migration to the thymus; failure causes loss of CD3'],
+          ans: 0,
+          exp: 'Interaction with self antigen triggers RAG-mediated receptor editing of the light chain and clonal deletion if reactivity continues. Failure allows self-reactive B cells into the periphery (rheumatoid arthritis, systemic lupus erythematosus).'
+        },
+        {
+          topic: 'tol',
+          tag: 'Central & Peripheral Tolerance',
+          q: '9. What peripheral tolerance trigger is shared by both newly emigrated B cells and peripheral T cells?',
+          opts: ['Activation by self antigen in the absence of inflammation leads to elimination / clonal deletion', 'Binding to BAFF in the bone marrow causes apoptosis', 'Expression of AIRE in lymph nodes triggers receptor editing', 'Loss of CD44 causes immediate proliferation'],
+          ans: 0,
+          exp: 'Both newly emigrated B cells and peripheral T cells that encounter and are activated by self antigens in the absence of inflammation are eliminated (clonal deletion).'
+        },
+        {
+          topic: 'tol',
+          tag: 'Central & Peripheral Tolerance',
+          q: '10. What is the role of BAFF during final B-cell maturation in the spleen?',
+          opts: ['It is a recombinase that edits light chains', 'It is a survival signal produced by follicular dendritic cells in splenic follicles; transitional B cells die within 2–3 days without it', 'It triggers apoptosis in all IgD+ B cells', 'It presents MHC Class I peptides to T cells'],
+          ans: 1,
+          exp: 'BAFF is a survival signal produced by follicular dendritic cells in the splenic white pulp follicles; transitional B cells die within 2–3 days of leaving the bone marrow if they do not receive it.'
+        }
+      ];
+
+      let qFilter = 'all';
+      const qAns = new Map();
+      const qContainer = document.getElementById('quiz-container');
+      const qScoreEl = document.getElementById('quiz-score');
+
+      function updateQScore() {
+        const vis = quizData.filter(q => qFilter === 'all' || q.topic === qFilter);
+        let right = 0;
+        vis.forEach(q => {
+          if (qAns.get(quizData.indexOf(q)) === true) right++;
+        });
+        qScoreEl.textContent = `Score: ${right} / ${vis.length}`;
+      }
+
+      function renderQuiz() {
+        const vis = quizData.filter(q => qFilter === 'all' || q.topic === qFilter);
+        qContainer.innerHTML = vis.map(item => {
+          const idx = quizData.indexOf(item);
+          const done = qAns.has(idx);
+          const bCls = item.topic === 'vdj' ? 'badge-b' : (item.topic === 'sel' ? 'badge-t' : 'badge-amber');
+          return `
+            <div class="quiz-item" data-q="${idx}">
+              <span class="badge ${bCls}">${item.tag}</span>
+              <div class="quiz-q">${item.q}</div>
+              <div class="quiz-options">
+                ${item.opts.map((opt, oi) => {
+                  let cls = 'quiz-opt';
+                  if (done && oi === item.ans) cls += ' correct';
+                  return `<button class="${cls}" data-q="${idx}" data-o="${oi}" ${done ? 'disabled' : ''}>${opt}</button>`;
+                }).join('')}
+              </div>
+              <div class="quiz-exp ${done ? 'show' : ''}" id="qexp-${idx}">
+                <strong>Explanation:</strong> ${item.exp}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        qContainer.querySelectorAll('.quiz-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qi = Number(btn.dataset.q);
+            const oi = Number(btn.dataset.o);
+            if (qAns.has(qi)) return;
+            const correct = quizData[qi].ans;
+            const ok = oi === correct;
+            qAns.set(qi, ok);
+
+            const itemEl = qContainer.querySelector(`.quiz-item[data-q="${qi}"]`);
+            itemEl.querySelectorAll('.quiz-opt').forEach((b, i) => {
+              b.disabled = true;
+              if (i === correct) b.classList.add('correct');
+              else if (i === oi && !ok) b.classList.add('wrong');
+            });
+            document.getElementById(`qexp-${qi}`).classList.add('show');
+            updateQScore();
+          });
+        });
+        updateQScore();
+      }
+
+      document.querySelectorAll('[data-qfilter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          qFilter = btn.dataset.qfilter;
+          document.querySelectorAll('[data-qfilter]').forEach(b => {
+            b.className = 'toggle-opt' + (b === btn ? ' active-dark' : '');
+          });
+          renderQuiz();
+        });
+      });
+
+      document.getElementById('btn-quiz-reset').addEventListener('click', () => {
+        qAns.clear();
+        renderQuiz();
+      });
+
+      renderQuiz();
+    })();
+  </script>
+</body>
+</html>
