@@ -1040,12 +1040,12 @@
         <div class="card">
           <div class="toolbar">
             <div class="section-header" style="margin-bottom:0;">
-              <h2>B. Interactive Tolerance &amp; Selection Fate Predictor (8 Cases)</h2>
+              <h2>B. Interactive Tolerance &amp; Selection Fate Predictor (7 Cases)</h2>
               <p>Predict the exact biological outcome for each lymphocyte development scenario.</p>
             </div>
             <div style="display:flex; gap:0.5rem; align-items:center;">
-              <span id="fate-counter" class="score-pill">Case 1 of 8</span>
-              <span id="fate-score" class="score-pill">Score: 0 / 8</span>
+              <span id="fate-counter" class="score-pill">Case 1 of 7</span>
+              <span id="fate-score" class="score-pill">Score: 0 / 7</span>
             </div>
           </div>
 
@@ -1578,18 +1578,9 @@
           exp: 'Thymocytes that interact too strongly (strong enough to be activated) with MHC:self-peptide complexes in the medulla are eliminated.'
         },
         {
-          tag: 'T-Cell Peripheral Tolerance',
-          cls: 'badge-t',
-          title: 'Case 7: Mature T Cell Activated by Untested Self-MHC:Peptide Without Inflammation',
-          desc: 'A mature T cell leaves the thymus and is activated in the periphery by an MHC:self-peptide complex in the absence of inflammation.',
-          opts: ['Eliminated (peripheral tolerance)', 'Proliferates into effector killer T cells', 'Migrates back to the thymus', 'Switches to a B cell'],
-          ans: 0,
-          exp: 'Because not all antigens are tested in the thymic medulla, T cells activated by MHC:peptide in the absence of inflammation in the periphery are also eliminated.'
-        },
-        {
           tag: 'Clinical Consequence',
           cls: 'badge-rose',
-          title: 'Case 8: Central Tolerance Fails in the Bone Marrow',
+          title: 'Case 7: Central Tolerance Fails in the Bone Marrow',
           desc: 'Self-reactive immature B cells fail to be edited or deleted in the bone marrow and escape into the periphery.',
           opts: ['Increased risk of autoimmune diseases (rheumatoid arthritis, systemic lupus erythematosus)', 'Complete absence of all T cells', 'Failure of positive selection in the cortex', 'Blocked pre-BCR formation'],
           ans: 0,
