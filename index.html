@@ -778,7 +778,7 @@
           <div class="toolbar">
             <div class="section-header" style="margin-bottom:0;">
               <h2>A. Synchronized RAG-1/2 &amp; V(D)J Rearrangement Timeline</h2>
-              <p>Track the exact <strong>ON &rarr; OFF &rarr; ON &rarr; OFF</strong> wave of RAG-1/2 recombinase and chain rearrangement order.</p>
+              <p>Track the exact <strong>ON &rarr; OFF &rarr; ON &rarr; OFF</strong> wave of RAG-1/2 recombinase and chain rearrangement order. <em>(T-cell stages: <strong>DN</strong> = Double Negative [CD4&minus; CD8&minus;], <strong>DP</strong> = Double Positive [CD4+ CD8+], <strong>SP</strong> = Single Positive [CD4+ or CD8+].)</em></p>
             </div>
             <div class="toggle-group" role="group" aria-label="Timeline Mode">
               <button id="btn-mode-b" class="toggle-opt active-b">B-Cell Lineage (Bone Marrow)</button>
@@ -1176,12 +1176,12 @@
 
       const tTimeline = [
         {
-          name: '1. DN2 / Pro-T',
+          name: '1. Double-Negative 2 (DN2) / Pro-T',
           rag: true,
           ragText: 'ON',
           chain1: 'β-chain: D_β to J_β rearranging (γ/δ may also rearrange)',
           chain2: 'α-chain: Germline',
-          surface: 'CD44+ CD25+, CD3− CD4− CD8−',
+          surface: 'Double-Negative (DN): CD44+ CD25+, CD3− CD4− CD8−',
           note: 'Like B cells, rearrangement starts in the VDJ-containing chain—the TCR β-chain.'
         },
         {
@@ -1453,7 +1453,7 @@
         btnAire.className = thyState.aire ? 'btn btn-t' : 'btn btn-rose';
         aireDesc.innerHTML = thyState.aire
           ? '<strong>AIRE is ON:</strong> Medullary epithelial cells express proteins usually restricted to other organs, enabling broad testing of thymocyte self-reactivity in the medulla.'
-          : '<strong>AIRE is OFF:</strong> Without AIRE, organ-restricted self-proteins are not expressed in the medulla, reducing central negative selection coverage.';
+          : '<strong>AIRE is OFF:</strong> Without AIRE, organ-restricted self-proteins are not expressed in the medulla, reducing central negative selection coverage. Because T cells are not tested against self antigens absent from the thymus, self-reactive T cells can escape to the periphery, creating the possibility of developing autoimmune disorders.';
         renderThymusSVG();
       });
 
