@@ -745,7 +745,7 @@
         </div>
         <div class="brand-text">
           <h1>Lymphocyte Checkpoints, Selection &amp; Tolerance Lab</h1>
-          <p>Focused Interactive Module &mdash; B-Cell &amp; T-Cell Development</p>
+          <p>B-Cell &amp; T-Cell Development</p>
         </div>
       </div>
 
@@ -833,7 +833,7 @@
                     <rect x="211" y="100" width="14" height="80" rx="3" fill="#2563eb"/>
                     <polygon points="195,102 150,48 164,38 206,94" fill="#1d4ed8"/>
                     <polygon points="225,102 270,48 256,38 214,94" fill="#1d4ed8"/>
-                    <text x="210" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">Heavy Chain (VDJ_H + Cμ)</text>
+                    <text x="210" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">Heavy Chain (VDJH + Cμ)</text>
                   </g>
 
                   <!-- Surrogate Light Chain (VpreB + λ5) -->
@@ -881,7 +881,7 @@
                   <g class="clickable-part" data-part="ptcr-beta">
                     <rect x="212" y="55" width="24" height="125" rx="6" fill="#059669" stroke="#047857" stroke-width="1.5"/>
                     <text x="285" y="82" font-size="11" font-weight="800" fill="#047857">TCR β-Chain</text>
-                    <text x="285" y="96" font-size="10" fill="#065f46">(VDJ_β + C_β)</text>
+                    <text x="285" y="96" font-size="10" fill="#065f46">(VDJ + C)</text>
                   </g>
 
                   <!-- Surrogate α Chain (pTα) -->
@@ -1140,10 +1140,10 @@
           name: '2. Late Pro-B Cell',
           rag: true,
           ragText: 'ON',
-          chain1: 'H-chain: V_H to DJ_H rearranging',
+          chain1: 'H-chain: V to DJ rearranging',
           chain2: 'L-chain: Germline',
           surface: 'Surface Ig: Absent',
-          note: 'Following D–J, V_H to DJ_H rearrangement occurs. Successful rearrangement includes C_μ (IgM class).'
+          note: 'Following D–J, V to DJ rearrangement occurs. Successful rearrangement includes Cμ (IgM class).'
         },
         {
           name: '3. Large Pre-B Cell',
@@ -1179,7 +1179,7 @@
           name: '1. Double-Negative 2 (DN2) / Pro-T',
           rag: true,
           ragText: 'ON',
-          chain1: 'β-chain: D_β to J_β rearranging (γ/δ may also rearrange)',
+          chain1: 'β-chain: D-J rearranging (γ/δ may also rearrange)',
           chain2: 'α-chain: Germline',
           surface: 'Double-Negative (DN): CD44+ CD25+, CD3− CD4− CD8−',
           note: 'Like B cells, rearrangement starts in the VDJ-containing chain—the TCR β-chain.'
@@ -1188,7 +1188,7 @@
           name: '2. DN3 / Small Pre-T',
           rag: true,
           ragText: 'ON',
-          chain1: 'β-chain: V_β to DJ_β rearranging (in frame → β protein)',
+          chain1: 'β-chain: V to DJ rearranging (in frame → β protein)',
           chain2: 'α-chain: Germline',
           surface: 'CD44low CD25+, intracellular β+, CD3−4−8−',
           note: 'If a functional β-chain is synthesized, pre-T cells advance; otherwise they are eliminated.'
@@ -1207,9 +1207,9 @@
           rag: true,
           ragText: 'ON AGAIN',
           chain1: 'β-chain: VDJ rearranged',
-          chain2: 'α-chain: V_α to J_α rearranging',
+          chain2: 'α-chain: V to J rearranging',
           surface: 'CD4+ CD8+, surface α:β:CD3 low',
-          note: 'Formation of a rearranged αβ TCR is entirely independent of MHC engagement. Multiple Vα–Jα attempts are possible.'
+          note: 'Formation of a rearranged αβ TCR is entirely independent of MHC engagement. Multiple V–J attempts are possible.'
         },
         {
           name: '5. Positively Selected SP',
@@ -1244,8 +1244,8 @@
             </div>
             <h3 style="font-size:1.08rem; font-weight:800; margin-top:0.5rem;">${item.name}</h3>
             <div class="kv-list">
-              <div class="kv-row"><span class="kv-label">${isB ? 'Heavy Chain Status' : 'TCR β-Chain Status'}</span>${item.chain1}</div>
-              <div class="kv-row"><span class="kv-label">${isB ? 'Light Chain Status' : 'TCR α-Chain Status'}</span>${item.chain2}</div>
+              <div class="kv-row"><span class="kv-label">${isB ? 'Heavy Chain Status' : 'TCR Beta-Chain Status'}</span>${item.chain1}</div>
+              <div class="kv-row"><span class="kv-label">${isB ? 'Light Chain Status' : 'TCR Alpha-Chain Status'}</span>${item.chain2}</div>
               <div class="kv-row"><span class="kv-label">Surface Expression / Markers</span>${item.surface}</div>
               <div class="kv-row" style="background:${isB ? '#eff6ff' : '#ecfdf5'};"><span class="kv-label">Checkpoint Note</span>${item.note}</div>
             </div>
@@ -1306,8 +1306,8 @@
       const partInfo = {
         'pbcr-heavy': {
           target: 'readout-pbcr',
-          title: 'Rearranged Heavy Chain (VDJ_H + C_μ)',
-          body: 'Produced after successful D–J (early pro-B) and V_H–DJ_H (late pro-B) rearrangement paired with C_μ (IgM class). Forms the core of the pre-B cell receptor.'
+          title: 'Rearranged Heavy Chain (VDJ + Cμ)',
+          body: 'Produced after successful D–J (early pro-B) and V–DJ (late pro-B) rearrangement paired with Cμ (IgM class). Forms the core of the pre-B cell receptor.'
         },
         'pbcr-slc': {
           target: 'readout-pbcr',
@@ -1321,8 +1321,8 @@
         },
         'ptcr-beta': {
           target: 'readout-ptcr',
-          title: 'Rearranged TCR β-Chain (VDJ_β + C_β)',
-          body: 'First TCR chain to rearrange (D_β–J_β then V_β–DJ_β) because it contains V, D, and J fragments. Must be tested before moving to α-chain rearrangement.'
+          title: 'Rearranged TCR β-Chain (VDJ + Cβ)',
+          body: 'First TCR chain to rearrange (D–J then V–DJ) because it contains V, D, and J fragments. Must be tested before moving to α-chain rearrangement.'
         },
         'ptcr-pta': {
           target: 'readout-ptcr',
@@ -1360,19 +1360,19 @@
 
       function renderThymusSVG() {
         const s = thyState;
-        let cellX = 240, cellY = 115, cellFill = '#059669', cellText = 'DP (CD4+8+)', statusTxt = 'Testing MHC in Cortex';
+        let cellX = 275, cellY = 92, cellFill = '#059669', cellText = 'DP (CD4+8+)', statusTxt = 'Testing MHC in Cortex';
         if (s.stage === 'pos-fail') {
-          cellX = 240; cellY = 115; cellFill = '#e11d48'; cellText = 'Apoptosis'; statusTxt = 'Failed Positive Selection (2–3 days)';
+          cellX = 275; cellY = 92; cellFill = '#e11d48'; cellText = 'Apoptosis'; statusTxt = 'Failed Positive Selection (2–3 days)';
         } else if (s.stage === 'medulla') {
-          cellX = 240; cellY = 248; cellFill = '#2563eb'; cellText = s.sp; statusTxt = 'Migrated to Medulla (Negative Selection)';
+          cellX = 285; cellY = 242; cellFill = '#2563eb'; cellText = s.sp; statusTxt = 'Migrated to Medulla (Negative Selection)';
         } else if (s.stage === 'neg-pass') {
-          cellX = 410; cellY = 265; cellFill = '#059669'; cellText = s.sp; statusTxt = 'Exported to Periphery (<5% survive)';
+          cellX = 365; cellY = 242; cellFill = '#059669'; cellText = s.sp; statusTxt = 'Exported to Periphery (<5% survive)';
         } else if (s.stage === 'neg-fail') {
-          cellX = 240; cellY = 248; cellFill = '#e11d48'; cellText = 'Eliminated'; statusTxt = 'Failed Negative Selection (Self-Reactive)';
+          cellX = 285; cellY = 242; cellFill = '#e11d48'; cellText = 'Eliminated'; statusTxt = 'Failed Negative Selection (Self-Reactive)';
         }
 
         thySvgWrap.innerHTML = `
-          <svg viewBox="0 0 480 340" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 480 345" xmlns="http://www.w3.org/2000/svg">
             <!-- Cortex -->
             <rect x="12" y="12" width="456" height="150" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
             <text x="26" y="34" font-size="11.5" font-weight="800" fill="#1d4ed8">CORTEX (Positive Selection)</text>
@@ -1381,21 +1381,21 @@
             <text x="98" y="80" text-anchor="middle" font-size="9.5" fill="#1d4ed8">MHC I &amp; MHC II + Self-Ag</text>
 
             <!-- Cortico-Medullary Junction -->
-            <line x1="12" y1="170" x2="468" y2="170" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6,4"/>
-            <text x="240" y="166" text-anchor="middle" font-size="9.5" font-weight="800" fill="#64748b">CORTICO-MEDULLARY JUNCTION</text>
+            <line x1="12" y1="176" x2="468" y2="176" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6,4"/>
+            <text x="240" y="172" text-anchor="middle" font-size="9.5" font-weight="800" fill="#64748b">CORTICO-MEDULLARY JUNCTION</text>
 
             <!-- Medulla -->
-            <rect x="12" y="178" width="456" height="150" rx="14" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
-            <text x="26" y="200" font-size="11.5" font-weight="800" fill="#b45309">MEDULLA (Negative Selection)</text>
-            <rect x="26" y="212" width="150" height="52" rx="8" fill="${s.aire ? '#fef3c7' : '#f1f5f9'}" stroke="${s.aire ? '#d97706' : '#94a3b8'}" stroke-width="1.5"/>
-            <text x="101" y="230" text-anchor="middle" font-size="10" font-weight="800" fill="#92400e">Medullary Epithelial Cell</text>
-            <text x="101" y="244" text-anchor="middle" font-size="9.5" font-weight="700" fill="${s.aire ? '#059669' : '#e11d48'}">AIRE: ${s.aire ? 'ON (Organ Proteins)' : 'OFF (Limited Self-Ag)'}</text>
-            <text x="101" y="257" text-anchor="middle" font-size="9" fill="#64748b">+ DCs &amp; Macrophages</text>
+            <rect x="12" y="184" width="456" height="150" rx="14" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+            <text x="26" y="206" font-size="11.5" font-weight="800" fill="#b45309">MEDULLA (Negative Selection)</text>
+            <rect x="26" y="218" width="150" height="52" rx="8" fill="${s.aire ? '#fef3c7' : '#f1f5f9'}" stroke="${s.aire ? '#d97706' : '#94a3b8'}" stroke-width="1.5"/>
+            <text x="101" y="236" text-anchor="middle" font-size="10" font-weight="800" fill="#92400e">Medullary Epithelial Cell</text>
+            <text x="101" y="250" text-anchor="middle" font-size="9.5" font-weight="700" fill="${s.aire ? '#059669' : '#e11d48'}">AIRE: ${s.aire ? 'ON (Organ Proteins)' : 'OFF (Limited Self-Ag)'}</text>
+            <text x="101" y="263" text-anchor="middle" font-size="9" fill="#64748b">+ DCs &amp; Macrophages</text>
 
             <!-- Active Thymocyte -->
             <circle cx="${cellX}" cy="${cellY}" r="34" fill="${cellFill}" stroke="#0f172a" stroke-width="2"/>
             <text x="${cellX}" y="${cellY + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">${cellText}</text>
-            <text x="340" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">${statusTxt}</text>
+            <text x="${cellX}" y="${cellY + 50}" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">${statusTxt}</text>
           </svg>
         `;
       }
@@ -1488,7 +1488,7 @@
               <ul>
                 <li><strong>Why needed?</strong> Most antigens are expressed in (or can reach) the bone marrow, <strong>but not all</strong>.</li>
                 <li>Newly emigrated transitional B cells (high IgM, low IgD; &mu;+) encountering and activated by multivalent self antigen <strong>in the absence of inflammation</strong> undergo <strong>clonal deletion (apoptosis)</strong>.</li>
-                <li><strong>Final maturation in the spleen (white pulp follicles):</strong> Transitional B cells (T1 &rarr; T2) entering the follicle receive survival signal <strong>BAFF</strong> (from <strong>follicular dendritic cells</strong> via <strong>BAFF-R</strong>) and mature into IgD-high (&mu;+&delta;+) <strong>follicular B cells</strong> (recirculating in blood) or <strong>marginal zone B cells</strong> (remain in spleen).</li>
+                <li><strong>Final maturation in the spleen (white pulp follicles):</strong> Transitional B cells (T1 &rarr; T2) entering the follicle receive survival signal <strong>BAFF</strong> (from <strong>follicular dendritic cells</strong>) and mature into IgD-high (&mu;+&delta;+) <strong>follicular B cells</strong> (recirculating in blood) or <strong>marginal zone B cells</strong> (remain in spleen).</li>
                 <li>Transitional B cells excluded from the follicle (no survival signal within <strong>2&ndash;3 days</strong>) die; self-reactive cells can also become <strong>anergic</strong> and die.</li>
               </ul>
             </div>
@@ -1545,7 +1545,7 @@
           tag: 'Spleen Final Maturation',
           cls: 'badge-b',
           title: 'Case 3: Transitional B Cell (T1) Enters Splenic Follicle & Binds BAFF',
-          desc: 'A transitional B cell enters the splenic white pulp B-cell follicle and binds BAFF produced by follicular dendritic cells via BAFF-R.',
+          desc: 'A transitional B cell enters the splenic white pulp B-cell follicle and binds BAFF produced by follicular dendritic cells.',
           opts: ['Dies within 2–3 days', 'Undergoes receptor editing', 'Survives and matures into IgM+ IgD+ (high IgD) follicular or marginal zone B cell', 'Migrates to the thymic medulla'],
           ans: 2,
           exp: 'BAFF from follicular dendritic cells provides the required survival signal for T1 → T2 maturation into follicular B cells (recirculating) or marginal zone B cells (spleen).'
@@ -1646,25 +1646,25 @@
           topic: 'vdj',
           tag: 'V(D)J & Pre-Receptors',
           q: '1. What is the exact sequential order of heavy-chain rearrangement in pro-B cells?',
-          opts: ['V–J in early pro-B, then D–J in late pro-B', 'D–J in early pro-B, then V_H to DJ_H in late pro-B', 'V_H to DJ_H in early pro-B, then D–J in late pro-B', 'Heavy and light chains rearrange simultaneously in early pro-B'],
+          opts: ['V–J in early pro-B, then D–J in late pro-B', 'D–J in early pro-B, then V to DJ in late pro-B', 'V to DJ in early pro-B, then D–J in late pro-B', 'Heavy and light chains rearrange simultaneously in early pro-B'],
           ans: 1,
-          exp: 'The first rearrangement is D–J in the heavy chain (early pro-B cell), followed by V_H to DJ_H rearrangement in late pro-B cells.'
+          exp: 'The first rearrangement is D–J in the heavy chain (early pro-B cell), followed by V to DJ rearrangement in late pro-B cells.'
         },
         {
           topic: 'vdj',
           tag: 'V(D)J & Pre-Receptors',
           q: '2. Which components form the pre-B cell receptor, and what is its immediate effect on RAG-1/2?',
-          opts: ['VDJ + C_μ heavy chain, surrogate light chain (VpreB/λ5), and Igα/Igβ; blocks RAG-1/2 expression', 'Rearranged light chain + IgD; activates RAG-1/2 expression', 'TCR β-chain + pTα + CD3; blocks RAG-1/2 expression', 'VDJ + C_μ + BAFF-R; keeps RAG-1/2 permanently ON'],
+          opts: ['VDJ + Cμ heavy chain, surrogate light chain (VpreB/λ5), and Igα/Igβ; blocks RAG-1/2 expression', 'Rearranged light chain + IgD; activates RAG-1/2 expression', 'TCR β-chain + pTα + CD3; blocks RAG-1/2 expression', 'VDJ + C_μ + BAFF; keeps RAG-1/2 permanently ON'],
           ans: 0,
-          exp: 'VDJ + C_μ pairs with the surrogate light chain (VpreB and λ5) and Igα/Igβ to form the pre-BCR, whose signaling blocks RAG-1/2 expression and induces proliferation.'
+          exp: 'VDJ + Cμ pairs with the surrogate light chain (VpreB and λ5) and Igα/Igβ to form the pre-BCR, whose signaling blocks RAG-1/2 expression and induces proliferation.'
         },
         {
           topic: 'vdj',
           tag: 'V(D)J & Pre-Receptors',
           q: '3. Which TCR chain rearranges first, and what surrogate chain tests its functionality?',
-          opts: ['α-chain (V_α–J_α), tested by λ5', 'β-chain (D_β–J_β then V_β–DJ_β), tested by the surrogate α-chain (pTα)', 'γ-chain, tested by VpreB', 'δ-chain, tested by CD4'],
+          opts: ['α-chain (V–J), tested by λ5', 'β-chain (D–J then V–DJ), tested by the surrogate α-chain (pTα)', 'γ-chain, tested by VpreB', 'δ-chain, tested by CD4'],
           ans: 1,
-          exp: 'Like B cells, rearrangement starts in the chain with VDJ fragments—the TCR β-chain (D_β–J_β then V_β–DJ_β)—which is tested by pairing with the surrogate α-chain (pTα).'
+          exp: 'Like B cells, rearrangement starts in the chain with VDJ fragments—the TCR β-chain (D–J then V–DJ)—which is tested by pairing with the surrogate α-chain (pTα).'
         },
         {
           topic: 'vdj',
@@ -1680,7 +1680,7 @@
           q: '5. When does TCR α-chain rearrangement occur, and does forming an αβ TCR require MHC engagement?',
           opts: ['In DN2 thymocytes; strictly requires MHC II engagement', 'In CD4+ CD8+ double-positive thymocytes; formation of a rearranged αβ TCR is entirely independent of MHC engagement', 'In the thymic medulla; requires AIRE and MHC I', 'In mature peripheral T cells; requires inflammation'],
           ans: 1,
-          exp: 'TCR α-chain rearrangement (V_α to J_α) takes place in CD4+ CD8+ double-positive thymocytes, and formation of a rearranged αβ TCR is entirely independent of MHC engagement.'
+          exp: 'TCR α-chain rearrangement (V to J) takes place in CD4+ CD8+ double-positive thymocytes, and formation of a rearranged αβ TCR is entirely independent of MHC engagement.'
         },
         {
           topic: 'sel',
@@ -1694,7 +1694,7 @@
           topic: 'sel',
           tag: 'Positive & Negative Selection',
           q: '7. What is the role of the AIRE gene in thymic negative selection?',
-          opts: ['It drives V_β to DJ_β rearrangement in the cortex', 'It is expressed in medullary epithelial cells to allow expression of proteins usually restricted to other organs', 'It induces CD4 and CD8 expression on DN4 thymocytes', 'It produces BAFF in the thymic cortex'],
+          opts: ['It drives V to DJ rearrangement in the cortex', 'It is expressed in medullary epithelial cells to allow expression of proteins usually restricted to other organs', 'It induces CD4 and CD8 expression on DN4 thymocytes', 'It produces BAFF in the thymic cortex'],
           ans: 1,
           exp: 'AIRE is expressed in medullary epithelial cells and allows expression of proteins usually restricted to other organs so thymocyte self-reactivity can be tested in the medulla.'
         },
