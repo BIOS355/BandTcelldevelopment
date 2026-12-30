@@ -662,7 +662,7 @@
     .fate-btn.wrong { border-color: var(--rose); background: var(--rose-bg); color: #9f1239; }
 
     /* ==========================================================================
-       TAB 4: FOCUSED EXAM QUIZ
+       TAB 4: PRACTICE QUIZ
        ========================================================================== */
     .quiz-item {
       border: 1px solid var(--border-light);
@@ -760,7 +760,7 @@
           <span class="tab-num">3</span> Central &amp; Peripheral Tolerance
         </button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="quiz">
-          <span class="tab-num">4</span> Focused Exam Quiz
+          <span class="tab-num">4</span> Practice Quiz
         </button>
       </nav>
     </div>
@@ -1068,13 +1068,13 @@
     </section>
 
     <!-- ====================================================================
-         TAB 4: FOCUSED EXAM QUIZ (10 QUESTIONS)
+         TAB 4: PRACTICE QUIZ (10 QUESTIONS)
          ==================================================================== -->
     <section id="tab-quiz" class="tab-panel">
       <div class="card">
         <div class="toolbar">
           <div class="section-header" style="margin-bottom:0;">
-            <h2>Focused Exam Quiz (10 Questions)</h2>
+            <h2>Practice Quiz (10 Questions)</h2>
             <p>Strictly testing V(D)J timing, Pre-BCR/Pre-TCR, Positive &amp; Negative Selection, and Central &amp; Peripheral Tolerance.</p>
           </div>
           <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
@@ -1478,7 +1478,7 @@
               <ul>
                 <li>Self antigens are expressed in the bone marrow by <strong>APCs and stromal cells</strong>.</li>
                 <li><strong>No self-reaction:</strong> Immature B cell (IgM+) migrates to secondary lymphoid organs for further maturation.</li>
-                <li><strong>Interaction with multivalent self molecule:</strong> RAGs try further rearrangement of the light chain (<strong>Receptor Editing</strong>).</li>
+                <li><strong>Interaction with self molecule:</strong> RAGs try further rearrangement of the light chain (<strong>Receptor Editing</strong>).</li>
                 <li><strong>Continued interaction:</strong> B cell is eliminated by apoptosis (<strong>Clonal Deletion</strong>).</li>
                 <li><strong>Failure of central tolerance:</strong> Self-reactive B cells migrate to the periphery, leading to autoimmune diseases such as <strong>rheumatoid arthritis</strong> and <strong>systemic lupus erythematosus (SLE)</strong>.</li>
               </ul>
@@ -1639,7 +1639,7 @@
       renderFate();
 
       /* ====================================================================
-         TAB 4: FOCUSED EXAM QUIZ (10 QUESTIONS)
+         TAB 4: PRACTICE QUIZ (10 QUESTIONS)
          ==================================================================== */
       const quizData = [
         {
@@ -1654,7 +1654,7 @@
           topic: 'vdj',
           tag: 'V(D)J & Pre-Receptors',
           q: '2. Which components form the pre-B cell receptor, and what is its immediate effect on RAG-1/2?',
-          opts: ['VDJ + Cμ heavy chain, surrogate light chain (VpreB/λ5), and Igα/Igβ; blocks RAG-1/2 expression', 'Rearranged light chain + IgD; activates RAG-1/2 expression', 'TCR β-chain + pTα + CD3; blocks RAG-1/2 expression', 'VDJ + C_μ + BAFF; keeps RAG-1/2 permanently ON'],
+          opts: ['VDJ + Cμ heavy chain, surrogate light chain, and Igα/Igβ; blocks RAG-1/2 expression', 'Rearranged light chain + IgD; activates RAG-1/2 expression', 'TCR β-chain + pTα + CD3; blocks RAG-1/2 expression', 'VDJ + Cμ + BAFF; keeps RAG-1/2 permanently ON'],
           ans: 0,
           exp: 'VDJ + Cμ pairs with the surrogate light chain (VpreB and λ5) and Igα/Igβ to form the pre-BCR, whose signaling blocks RAG-1/2 expression and induces proliferation.'
         },
@@ -1669,7 +1669,7 @@
         {
           topic: 'vdj',
           tag: 'V(D)J & Pre-Receptors',
-          q: '4. Which set lists the four outcomes of signaling through a functioning pre-T cell receptor?',
+          q: '4. Which of the following is the correct sequence of events triggered by a functioning pre-T cell receptor?',
           opts: ['Activates RAGs, starts β rearrangement, induces apoptosis, blocks CD4/CD8', 'Stops RAGs expression, stops β-chain rearrangement, induces proliferation, induces CD4 and CD8 expression', 'Induces IgM expression, activates AIRE, drives BAFF binding, halts proliferation', 'Triggers receptor editing, deletes CD3, exports DN3 cells, blocks α transcription'],
           ans: 1,
           exp: 'A functioning pre-TCR stops RAGs expression, stops β-chain rearrangement, induces proliferation, and induces expression of CD4 and CD8.'
@@ -1701,7 +1701,7 @@
         {
           topic: 'tol',
           tag: 'Central & Peripheral Tolerance',
-          q: '8. How does B-cell central tolerance handle an immature IgM+ B cell that binds a multivalent self antigen in the bone marrow, and what can happen if it fails?',
+          q: '8. How does B-cell central tolerance handle an immature IgM+ B cell that binds a self antigen in the bone marrow, and what can happen if it fails?',
           opts: ['Receptor editing (RAGs re-rearrange light chain) followed by clonal deletion (apoptosis) if reactivity continues; failure is linked to rheumatoid arthritis and SLE', 'Immediate positive selection into a memory cell; failure causes no disease', 'BAFF-mediated survival; failure blocks IgD splicing', 'Migration to the thymus; failure causes loss of CD3'],
           ans: 0,
           exp: 'Interaction with self antigen triggers RAG-mediated receptor editing of the light chain and clonal deletion if reactivity continues. Failure allows self-reactive B cells into the periphery (rheumatoid arthritis, systemic lupus erythematosus).'
